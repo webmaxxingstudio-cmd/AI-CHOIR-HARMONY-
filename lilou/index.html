@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Lilou et le chemin de l’étang</title>
-<meta name="claude:search" content="Jeu vidéo 3D d’aventure sous-marine en français : on incarne Lilou, une petite loutre emportée en mer par le dégel, qui remonte dix niveaux de la mer jusqu’à son étang. Nage libre à la troisième personne, style dessin animé, prédateurs de plus en plus grands et effrayants mais mignons, perles, souvenirs et boss final. Clavier, souris, manette ou tactile.">
+<meta name="claude:search" content="Jeu vidéo 3D d’aventure sous-marine en français : on incarne Lilou, une petite loutre emportée en mer par le dégel, qui remonte quinze niveaux de la mer jusqu’à son étang puis jusqu’à la Montagne de la Lune, dans l’eau et sur la terre ferme. Expérience, tenues et pouvoirs à débloquer. Nage libre à la troisième personne, style dessin animé, prédateurs de plus en plus grands et effrayants mais mignons, perles, souvenirs et boss final. Clavier, souris, manette ou tactile.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b3f63">
 <link rel="stylesheet" href="css/style.css">
@@ -12,7 +12,8 @@
 <body>
 <canvas id="gl" aria-label="Vue du jeu"></canvas>
 <div id="hud" hidden>
-  <div id="vie"><div id="tete"></div><div><div id="coeurs"></div><div id="bulles"></div></div></div>
+  <div id="vie"><div id="tete"></div><div><div id="coeurs"></div><div id="bulles"></div><div id="xp"><b id="xpn">1</b><div><i id="xpb"></i></div><span id="xpp"></span></div></div></div>
+  <div id="pouv"></div>
   <div id="butin"><span class="pl"><i class="perle"></i><b id="nperl">0</b></span><span class="sv"><i class="conque"></i><b id="nsouv">0/3</b></span></div>
   <div id="but"><svg viewBox="0 0 24 24"><path d="M12 1l4.5 6.5L12 14 7.5 7.5z"/><path d="M12 16l2.5 3.5L12 23l-2.5-3.5z"/></svg><span id="buttxt"></span></div>
   <div id="fil"><div id="filb"></div><i id="filo"></i></div>
@@ -27,18 +28,20 @@
 <div id="lieu"><small></small><h2></h2><p></p></div>
 <div id="boss"><div class="bk"></div><img alt=""><div class="tx"><small>Nouveau prédateur</small><h3></h3><p></p><div class="taille"><i class="lo"></i><i class="pr"></i><b></b></div></div></div>
 <button id="passerc">Passer la scène</button><div id="dial"><div class="nm"></div><p></p><span class="nx"></span><button id="passer">Passer</button></div>
+<div id="niveau" role="status"><h3></h3><ul></ul><p></p></div>
 <div id="toast" role="status"></div>
 <div id="conte"><p></p></div>
 <div id="iris"></div>
 <main id="ecran">
   <section id="load" class="on"><div class="logo"><h1>Lilou</h1><h2>et le chemin de l’étang</h2></div><div class="jauge"><i></i></div><p id="loadt">Réveil des poissons…</p></section>
-  <section id="titre"><div class="logo"><h1>Lilou</h1><h2>et le chemin de l’étang</h2></div><nav><button id="bjouer" class="gros">Commencer l’aventure</button><button id="bcarte">Carte du voyage</button><button id="bcarnet">Carnet des prédateurs</button><button id="bopt">Réglages</button></nav><p class="aide"></p></section>
-  <section id="carte"><header><button class="ret" data-r="titre">Retour</button><h2>Carte du voyage</h2><span id="etot"></span></header><div id="cartew"><svg id="cartes" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid meet"></svg></div><div id="echarpes"></div></section>
+  <section id="titre"><div class="logo"><h1>Lilou</h1><h2>et le chemin de l’étang</h2></div><nav><button id="bjouer" class="gros">Commencer l’aventure</button><button id="bcarte">Carte du voyage</button><button id="btenue">Tenues et pouvoirs</button><button id="bcarnet">Carnet des prédateurs</button><button id="bopt">Réglages</button></nav><p class="aide"></p></section>
+  <section id="carte"><header><button class="ret" data-r="titre">Retour</button><h2>Carte du voyage</h2><span id="etot"></span><button id="btenue2" class="ret2">Tenues</button></header><div id="cartew"><svg id="cartes" viewBox="0 0 1800 640" preserveAspectRatio="xMidYMid meet"></svg></div></section>
+  <section id="tenue"><header><button class="ret" data-r="titre">Retour</button><h2>Tenues et pouvoirs</h2><button id="bcarte2" class="ret2">Carte</button></header><div id="vest"><div id="vniv" class="nivb"></div><div id="onglets" role="tablist"><button data-t="lilou" role="tab">Lilou</button><button data-t="pim" role="tab">Pim</button><button data-t="pouvoirs" role="tab">Pouvoirs</button></div><div id="garde"></div></div><div id="vtxt"><b></b><p></p></div></section>
   <section id="carnet"><header><button class="ret" data-r="titre">Retour</button><h2>Carnet des prédateurs</h2></header><div id="fiches"></div></section>
   <section id="pause"><div class="pan"><h2>Pause</h2><button id="brep" class="gros">Reprendre</button><button id="brec">Recommencer le niveau</button><button id="bopt2">Réglages</button><button id="bquit">Carte du voyage</button><div class="cmd"></div></div></section>
   <section id="opt"><div class="pan"><h2>Réglages</h2><label for="om">Musique<input id="om" type="range" min="0" max="1" step=".05"></label><label for="os">Bruitages<input id="os" type="range" min="0" max="1" step=".05"></label><label for="ov">Sensibilité de la caméra<input id="ov" type="range" min=".3" max="2.5" step=".1"></label><label for="oi">Inverser l’axe vertical<input id="oi" type="checkbox"></label><label for="oq">Qualité graphique<select id="oq"><option value="auto">Automatique</option><option value="0">Légère</option><option value="1">Moyenne</option><option value="2">Haute</option><option value="3">Ultra</option></select></label><button id="bfopt" class="gros">Fermer</button></div></section>
-  <section id="fin"><div class="pan"><small id="fnum"></small><h2 id="fnom"></h2><div id="etoiles"></div><dl id="fst"></dl><button id="bsuiv" class="gros">Continuer</button><button id="brej">Rejouer</button></div></section>
-  <section id="gene"><div class="logo"><h2>Et Lilou s’endormit, une patte dans celle de Noisette.</h2></div><dl id="gst"></dl><div class="cred"></div><button id="bgen" class="gros">Revenir à la carte</button></section>
+  <section id="fin"><div class="pan"><small id="fnum"></small><h2 id="fnom"></h2><div id="etoiles"></div><dl id="fst"></dl><div id="fxp" class="nivb"></div><button id="bsuiv" class="gros">Continuer</button><button id="btenue3">Tenues et pouvoirs</button><button id="brej">Rejouer</button></div></section>
+  <section id="gene"><div class="logo"><h2 id="gtxt">Et Lilou s’endormit, une patte dans celle de Noisette.</h2></div><dl id="gst"></dl><div class="cred"></div><button id="bl2" class="gros">Commencer le Livre II</button><button id="bgen" class="gros">Revenir à la carte</button></section>
 </main>
 <script type="module" src="js/main.js"></script>
 </body>

@@ -42,6 +42,14 @@ void deform(inout vec3 p,inout vec3 n){
   p+=n*uPose.z*max(_rig.w,0.);
   #ifdef INSTFISH
   p.y+=sin(SWV.x*1.3)*_rig.y*L*.10;
+  #elif defined(PATTES)
+  { float lw=abs(_rig.y),lp=uPose.y+(_rig.y<0.?3.1416:0.),q=sin(lp)*uPose.w*lw*L; // marche : le signe donne la phase, la valeur le poids
+    #if PATTES==1
+    p.z+=q;
+    #else
+    p.x+=q;
+    #endif
+    p.y+=max(0.,cos(lp))*uPose.w*lw*L*.6; }
   #else
   p.y+=(sin(uPose.y)*uPose.w+.0)*_rig.y*L; p.z-=abs(cos(uPose.y))*uPose.w*abs(_rig.y)*L*.3;
   #endif
@@ -98,7 +106,7 @@ void main(){
   #endif
   vN=wn; vW=worldPosition.xyz; vec3 transformedNormal=normalize(mat3(viewMatrix)*wn);
   #ifdef OUTLINE
-  float dc=distance(cameraPosition,worldPosition.xyz); worldPosition.xyz+=wn*uOutW*clamp(dc*.0021,.0045,.09)*(1.+0.*dc);
+  float dc=distance(cameraPosition,worldPosition.xyz); worldPosition.xyz+=wn*uOutW*clamp(dc*.0012,.003,.05);
   #endif
   gl_Position=projectionMatrix*viewMatrix*worldPosition;
   #ifdef OUTLINE
@@ -117,7 +125,7 @@ const FRAG = /* glsl */`
 ${GLSL_COMMON}
 varying vec4 vC; varying vec3 vN,vW,vL,vLN; varying vec4 vR; varying vec2 vUv;
 uniform sampler2D uCaus,uDA,uDB; uniform vec4 uLP[${NL}]; uniform vec3 uLC[${NL}];
-uniform vec3 uTint,uRimC,uAccent; uniform float uRim,uGloss,uEmis,uFlash,uSoft,uWet; uniform vec3 uFlashC; uniform float uAlpha,uSRGB;
+uniform vec3 uTint,uRimC,uAccent; uniform vec4 uFur,uFurB; uniform float uRim,uGloss,uEmis,uFlash,uSoft,uWet; uniform vec3 uFlashC; uniform float uAlpha,uSRGB;
 #ifdef INSTCOL
 varying vec3 vICol;
 #endif
@@ -172,6 +180,10 @@ void main(){
   alb*=vICol;
   #endif
   #ifdef SCARF
+  if(uFur.w>0.){ // pelage des tenues : le brun change, la crème et la truffe restent
+    float l=dot(alb,vec3(.35,.5,.15)); float k=smoothstep(.018,.05,l)*(1.-smoothstep(.34,.55,l))*uFur.w; vec3 f=uFur.rgb*clamp(l/.22,.45,1.25);
+    if(uFurB.w>2.5) f=mix(f,uFurB.rgb*clamp(l/.22,.5,1.2),smoothstep(.15,-1.1,vL.z)); else if(uFurB.w>1.5){ vec2 g=vec2(vL.z*7.5,atan(vL.x,vL.y+.02)*3.),c=floor(g); float h=h21(c+3.); float q=smoothstep(.24,.14,length(fract(g)-.5-.28*(vec2(h,h21(c+9.))-.5)))*step(.52,h); f=mix(f,uFurB.rgb,q); em+=q*k*(.9+.5*sin(uTime*2.+h*30.)); } else if(uFurB.w>.5) f=mix(f,uFurB.rgb*clamp(l/.22,.6,1.2),smoothstep(.50,.55,.5*vn(vL.xz*3.4+7.)+.5*vn(vL.yz*3.1+2.)));
+    alb=mix(alb,f,k); }
   alb=mix(alb,uAccent*(alb.g*1.1),smoothstep(.4,.7,vR.w));
   #endif
   alb*=uTint;
@@ -186,9 +198,9 @@ void main(){
   #else
     vW*uDet.y;
   #endif
-    vec3 wn=N; float d=tri(dp,wn,uDet.x); float d2=tri(dp*.31+3.7,wn,uDet.x); float dd=(d-.5)*uDet.z+(d2-.5)*uDet.z*.8; alb*=1.+dd*1.5;
+    vec3 wn=N; float d=tri(dp,wn,uDet.x); float d2=tri(dp*.31+3.7,wn,uDet.x); float dd=(d-.5)*uDet.z+(d2-.5)*uDet.z*.8; alb*=1.+max(dd,-.15)*1.35; // les fissures restent douces
     #ifdef DERIV
-    { float fade=smoothstep(46.,6.,distance(cameraPosition,vW)); if(fade>.01) N=normalize(N-relief(dp,wn,uDet.x)*uDet.w*fade*.022); }
+    { float fade=smoothstep(46.,6.,distance(cameraPosition,vW)); if(fade>.01) N=normalize(N-relief(dp,wn,uDet.x)*uDet.w*fade*.014); }
     #endif
     float m=smoothstep(.42,.80,N.y+(d2-.5)*.75+(d-.5)*.3)*uMoss.a; alb=mix(alb,mix(uMoss.rgb,uMossC2,clamp(d*.9+.05,0.,1.)),m); }
   #endif
@@ -224,15 +236,16 @@ void main(){
   #endif
   col=mix(col,uFlashC,uFlash); 
   #ifdef OUTLINE
-  col=alb*vec3(.20,.14,.20)*(amb*.7+.3)*1.05+uFlashC*uFlash; 
+  col=alb*(.42+.10*lit)*(amb*.75+.35)+uFlashC*uFlash; // liseré teinté dans la couleur du corps, jamais noir 
   #endif
   col=fogIt(col,vW); if(uSRGB>.5){col=1.-exp(-col*1.25);col=pow(col,vec3(1./2.2));} if(!(col.r>=0.&&col.g>=0.&&col.b>=0.&&col.r+col.g+col.b<200.)) col=min(max(alb,0.),1.)*.5; gl_FragColor=vec4(col,uAlpha);
 }`;
 
 /** options : fish, vwave, inst, instCol, sway, eyes, detail{ch,scale,str,bump,moss,mossA}, terrain, outline, skin, scarf, foliage, double… */
+const fur = (c, w) => { const q = Col(c || '#000'); return new THREE.Vector4(q.r, q.g, q.b, c ? w : 0); };
 export function toon(o = {}) {
   const u = THREE.UniformsUtils.merge([THREE.UniformsLib.lights, {
-    uTint: U(Col(o.tint || '#fff')), uRimC: U(Col(o.rimC || '#fff')), uAccent: U(Col(o.accent || '#fff')), uRim: U(o.rim ?? .7), uGloss: U(o.gloss ?? .25), uEmis: U(o.emis ?? 1), uFlash: U(0), uFlashC: U(Col('#fff')), uSoft: U(o.soft ?? .07), uWet: U(0), uAlpha: U(o.alpha ?? 1),
+    uTint: U(Col(o.tint || '#fff')), uRimC: U(Col(o.rimC || '#fff')), uAccent: U(Col(o.accent || '#fff')), uFur: U(fur(o.fur, 1)), uFurB: U(fur(o.furB, o.motif || 0)), uRim: U(o.rim ?? .7), uGloss: U(o.gloss ?? .25), uEmis: U(o.emis ?? 1), uFlash: U(0), uFlashC: U(Col('#fff')), uSoft: U(o.soft ?? .07), uWet: U(0), uAlpha: U(o.alpha ?? 1),
     uSw: U(new THREE.Vector4(0, .08, 0, 5)), uPose: U(new THREE.Vector4()), uBody: U(new THREE.Vector4(...(o.body || [1, 2, 0, 0]))), uSway: U(o.sway || 0), uOutW: U(o.outW ?? 1),
     uDet: U(new THREE.Vector4(...(o.det || [1, .12, .6, 1]))), uMoss: U(new THREE.Vector4(0, 0, 0, 0)), uMossC2: U(Col('#fff')),
     uT0: U(Col('#c9a877')), uT1: U(Col('#fff')), uT2: U(Col('#555')), uT3: U(Col('#999')), uT4: U(Col('#4a8')), uTk: U(new THREE.Vector4(3, 1, 0, .1)),
@@ -240,12 +253,12 @@ export function toon(o = {}) {
   }]);
   for (const k in G) u[k] = G[k];
   const d = {}; const f = (k, n) => { if (o[k]) d[n] = 1; };
-  f('fish', 'FISH'); f('vwave', 'VWAVE'); f('inst', 'INSTFISH'); f('instCol', 'INSTCOL'); f('sway', 'SWAY'); f('eyes', 'EYES'); f('eyes', 'HASUV'); f('det', 'DETAIL'); f('terrain', 'TERRAIN'); f('outline', 'OUTLINE'); f('scarf', 'SCARF'); f('foliage', 'FOLIAGE'); f('deriv', 'DERIV'); if ((o.det || o.sway) && !o.fish && !o.terrain && !o.scarf) d.VOIR = 1;
+  f('fish', 'FISH'); f('vwave', 'VWAVE'); if (o.pattes) d.PATTES = o.pattes; f('inst', 'INSTFISH'); f('instCol', 'INSTCOL'); f('sway', 'SWAY'); f('eyes', 'EYES'); f('eyes', 'HASUV'); f('det', 'DETAIL'); f('terrain', 'TERRAIN'); f('outline', 'OUTLINE'); f('scarf', 'SCARF'); f('foliage', 'FOLIAGE'); f('deriv', 'DERIV'); if ((o.det || o.sway) && !o.fish && !o.terrain && !o.scarf) d.VOIR = 1;
   const m = new THREE.ShaderMaterial({ uniforms: u, defines: d, vertexShader: VERT, fragmentShader: FRAG, lights: true, side: o.outline ? THREE.BackSide : (o.double ? THREE.DoubleSide : THREE.FrontSide), transparent: !!o.transparent });
   m.toonOpts = o; return m;
 }
 export function depthMat(o) { // matériau d'ombre avec les mêmes déformations
-  const m = new THREE.ShaderMaterial({ uniforms: {}, defines: { ...(o.fish && { FISH: 1 }), ...(o.vwave && { VWAVE: 1 }), ...(o.inst && { INSTFISH: 1 }), ...(o.sway && { SWAY: 1 }) }, side: THREE.DoubleSide,
+  const m = new THREE.ShaderMaterial({ uniforms: {}, defines: { ...(o.fish && { FISH: 1 }), ...(o.vwave && { VWAVE: 1 }), ...(o.pattes && { PATTES: o.pattes }), ...(o.inst && { INSTFISH: 1 }), ...(o.sway && { SWAY: 1 }) }, side: THREE.DoubleSide,
     vertexShader: `#include <common>\n#include <skinning_pars_vertex>\nuniform float uTime;${DEFORM}
     void main(){vec3 p=position,objectNormal=normal;deform(p,objectNormal);vec3 transformed=p;\n#include <skinbase_vertex>\n#include <skinning_vertex>\nmat4 M=modelMatrix;\n#ifdef USE_INSTANCING\nM=modelMatrix*instanceMatrix;\n#endif\nvec4 w=M*vec4(transformed,1.);\n#ifdef SWAY\nsway(w.xyz,M[3].xyz);\n#endif\ngl_Position=projectionMatrix*viewMatrix*w;}`,
     fragmentShader: `void main(){gl_FragColor=vec4(1.);}` });
@@ -256,7 +269,7 @@ export function shareUniforms(dst, src) { for (const k in src.uniforms) dst.unif
 export function dress(mesh, o, { outline = 1, shadow = true } = {}) {
   mesh.material = toon(o); mesh.castShadow = shadow; mesh.receiveShadow = true;
   if (shadow && (o.fish || o.sway)) mesh.customDepthMaterial = shareUniforms(depthMat(o), mesh.material);
-  if (outline) { const om = toon({ ...o, outline: 1, det: 0, deriv: 0, foliage: 0, outW: outline }); for (const k of ['uSw', 'uPose', 'uBody', 'uTint', 'uAccent', 'uFlash', 'uFlashC', 'uSway', 'uAlpha']) om.uniforms[k] = mesh.material.uniforms[k];
+  if (outline) { const om = toon({ ...o, outline: 1, det: 0, deriv: 0, foliage: 0, outW: outline }); for (const k of ['uSw', 'uPose', 'uBody', 'uTint', 'uAccent', 'uFur', 'uFurB', 'uFlash', 'uFlashC', 'uSway', 'uAlpha']) om.uniforms[k] = mesh.material.uniforms[k];
     let c; if (mesh.isSkinnedMesh) { c = new THREE.SkinnedMesh(mesh.geometry, om); c.bind(mesh.skeleton, mesh.bindMatrix); } else if (mesh.isInstancedMesh) { c = new THREE.InstancedMesh(mesh.geometry, om, mesh.count); c.instanceMatrix = mesh.instanceMatrix; } else c = new THREE.Mesh(mesh.geometry, om);
     c.frustumCulled = mesh.frustumCulled; c.castShadow = false; c.receiveShadow = false; c.isOutline = true; mesh.add(c); mesh.outline = c; }
   return mesh;

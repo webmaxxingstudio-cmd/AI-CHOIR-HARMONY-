@@ -1,7 +1,7 @@
 """Rochers, coraux, algues, plantes de rivière."""
 import sys; from sculpt import *
-OUT = sys.argv[1]; R_ = np.random.default_rng
-W = lambda n, m, **k: write_glb(f'{OUT}/{n}.glb', {'body': m}, **k)
+OUT = sys.argv[1]; SEL = sys.argv[2].split(',') if len(sys.argv) > 2 else None; R_ = np.random.default_rng
+W = lambda n, m, **k: (SEL is None or n in SEL) and write_glb(f'{OUT}/{n}.glb', {'body': m}, **k)
 def swayh(m, h, p=1.5, k=1.): m.rig[:, 2] = np.clip(np.clip(m.v[:, 1]/h, 0, 1)**p*k, 0, 1); return m
 # ---- rochers : blobs + facettes
 def rock(seed, r=(1, .8, 1), n=5, tris=2200, cut=9, sharp=.02):
@@ -64,9 +64,9 @@ def blades(n, h, w, cols, seed, rad=.3, seg=8, k=1., curve=.35, em=0., thick=0):
     return merge(ms)
 W('herbier', blades(16, 1.5, .055, ['#1f7a4a', '#a8f07a'], 1)); W('herbe', blades(18, .8, .035, ['#3f8a2f', '#c8f070'], 2, .35, 5, .5)); W('herbier_rose', blades(14, 1.3, .06, ['#7a2f8a', '#ff9ad0'], 3, em=.25))
 def kelp(seed, H=16, cols=('#5a6a1f', '#c8c84a')):  # grande algue : tige + frondes + flotteurs
-    g = R_(seed); y = np.linspace(-.2, H, 22); ph = g.random()*6; ax = np.stack([.35*np.sin(y*.45+ph), y, .35*np.cos(y*.38+ph)], -1); ms = [tube(ax, [.085, .05, .03], list(cols), 5)]
+    g = R_(seed); y = np.linspace(-.2, H, 22); ph = g.random()*6; ax = np.stack([.35*np.sin(y*.45+ph), y, .35*np.cos(y*.38+ph)], -1); ms = [tube(ax, [.085, .05, .03], [mix(C(cols[0])[None], C(cols[1]), np.array([.55]))[0], cols[1]], 5)]
     for i in range(30):
-        yy = 1.2+i*(H-1.6)/30; a = i*2.4+g.random()*.5; p = np.array([np.interp(yy, y, ax[:, 0]), yy, np.interp(yy, y, ax[:, 2])]); e = np.array([np.cos(a), .35, np.sin(a)]); L = 2.7*(.75+.5*g.random())*(1-.35*yy/H); sd = norm(np.cross(e, [0, 1, 0])); t = np.linspace(0, 1, 8)[:, None]; c = p+e*L*t+np.array([0, -1, 0])*L*.55*t**2; w = .36*np.sin(np.pi*np.clip(t*.93+.07, 0, 1))**.7*(1+.18*np.sin(t*22+i)); up = np.array([0, 1, 0]); V = np.stack([c-sd*w+up*.03*np.sin(t*16), c, c+sd*w-up*.03*np.sin(t*16)], 1).reshape(-1, 3); N = np.tile(norm(np.array([e[0]*.4, 1, e[2]*.4])), (len(V), 1)); tt = np.repeat(t[:, 0], 3); cc = mix(np.tile(C(cols[0]), (len(V), 1)), C(cols[1]), .25+.75*tt*(.5+.5*yy/H)); cc[1::3] *= .8
+        yy = 1.2+i*(H-1.6)/30; a = i*2.4+g.random()*.5; p = np.array([np.interp(yy, y, ax[:, 0]), yy, np.interp(yy, y, ax[:, 2])]); e = np.array([np.cos(a), .35, np.sin(a)]); L = 2.7*(.75+.5*g.random())*(1-.35*yy/H); sd = norm(np.cross(e, [0, 1, 0])); t = np.linspace(0, 1, 8)[:, None]; c = p+e*L*t+np.array([0, -1, 0])*L*.55*t**2; w = .36*np.sin(np.pi*np.clip(t*.93+.07, 0, 1))**.7*(1+.18*np.sin(t*22+i)); up = np.array([0, 1, 0]); V = np.stack([c-sd*w+up*.03*np.sin(t*16), c, c+sd*w-up*.03*np.sin(t*16)], 1).reshape(-1, 3); N = np.tile(norm(np.array([e[0]*.4, 1, e[2]*.4])), (len(V), 1)); tt = np.repeat(t[:, 0], 3); cc = mix(np.tile(C(cols[0]), (len(V), 1)), C(cols[1]), .45+.55*tt*(.6+.4*yy/H)); cc[1::3] *= .88
         ms.append(Mesh(V, N, cc, grid_f(8, 3))); ms.append(sphere(p+e*.10, .075, '#d8c85a', 6, 5))
     m = merge(ms); return swayh(m, H, 1.35, 1.)
 W('kelp', kelp(1)); W('kelp2', kelp(2, 11, ('#3f6a2a', '#a8d84a')))
@@ -103,8 +103,8 @@ for i in range(7): x, z = g.normal(size=2)*.28; h = 2.6+1.3*g.random(); b = g.no
 m = merge(ms+[blades(10, 2.6, .05, ['#3f7a2f', '#b8d85a'], 8, .4, 7, 0, .5)]); W('roseau', swayh(m, 3.9, 1.6, .45))
 def pad(r, hue):
     a = np.linspace(.16, 2*np.pi-.16, 37); rr = np.linspace(0, 1, 7); A, RR = np.meshgrid(a, rr); y = .05*RR**4+.012*np.cos(A*9)*RR; V = np.stack([np.cos(A)*RR*r, y, np.sin(A)*RR*r], -1); n = np.tile([0, 1, 0], (V.shape[0]*37, 1)); c = mix(np.tile(C(hue[0]), (len(n), 1)), C(hue[1]), RR.ravel()**2); c *= (.86+.14*np.abs(np.cos(A*4.5)).ravel()**.3)[:, None]; f = grid_f(7, 37)[:, ::-1]; top = Mesh(V.reshape(-1, 3), n, c, f); bot = Mesh(V.reshape(-1, 3)-[0, .03, 0], -n, mix(c, C('#a83a5a'), np.full(len(c), .55)), f[:, ::-1]); return [top, bot]
-st = lambda x, z, L: tube([(x, 0, z), (x+.2, -L*.4, z+.1), (x*.3, -L, z*.3)], [.025, .03], ['#5a8a3a', '#7a4a4a'], 5, res=10)
-W('nenuphar', merge(pad(1., ['#4fae4a', '#a8e06a'])+[st(0, 0, 4)]))
+st = lambda x, z, L: tube([(x, 0, z), (x+.2, -L*.4, z+.1), (x*.3, -L, z*.3)], [.025, .03], ['#8fd06a', '#b8e08a'], 5, res=10)
+W('nenuphar', merge(pad(1., ['#4fae4a', '#a8e06a'])+[st(0, 0, 2.2)]))
 def lotus(open_=1., cols=('#ff7ab8', '#fff0fa')):
     ms = [tube([(0, .02, 0), (0, .16, 0)], [.10, .15], ['#ffe07a', '#fff6b0'], 10, .8, res=4), sphere((0, .16, 0), (.15, .03, .15), '#ffd84a', 10, 6, .8)]
     for ring, (n, l, tilt, y) in enumerate(((8, .72, .22, .02), (8, .66, .62, .04), (6, .55, 1.02, .06))):

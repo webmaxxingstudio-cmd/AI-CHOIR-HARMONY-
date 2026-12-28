@@ -3,7 +3,7 @@ import sys, json, struct, numpy as np, fast_simplification as fs
 from scipy.spatial import cKDTree
 from sculpt import write_glb, Mesh
 D = sys.argv[1]
-T = dict(corail1=620, corail2=620, corail3=620, corail_table=480, corail_cerveau=420, eponge=520, gorgone=700, anemone=460, kelp=800, kelp2=700, champignon=460, vers=460, cheminee=480, rocher1=360, rocher2=360, rocher3=380, rocher4=260, arche=900, mangrove=1150, tronc=520, arbre=1000, arbre_rose=1000, saule=1100, sapin=950, roseau=330, nenuphar=260, lotus=260, tonneau=460, coffre=700, colonne=420, lanterne=420, epave=6500, etoile=300, palourde=450,
+T = dict(corail1=620, corail2=620, corail3=620, corail_table=480, corail_cerveau=420, eponge=520, gorgone=700, anemone=460, kelp=800, kelp2=700, champignon=460, vers=460, cheminee=480, rocher1=360, rocher2=360, rocher3=380, rocher4=260, arche=900, mangrove=1150, tronc=520, arbre=1000, arbre_rose=1000, saule=1100, sapin=950, roseau=330, nenuphar=260, lotus=260, tonneau=460, coffre=700, colonne=420, lanterne=420, epave=6500, etoile=300, palourde=450, buisson=380, champi_rebond=460, loutre_neige=520, lampion=360, cactus=420, palmier=560, stalactite=300, fougere=260,
          meduse=620, herbier=190, herbier_rose=170, herbe=130, fleurs=170, f_angel=420, f_clown=460, f_koi=460, f_perche=460, f_sardine=340, f_tang=460)
 CT = {5120: np.int8, 5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}; NC = dict(SCALAR=1, VEC2=2, VEC3=3, VEC4=4)
 def read(n):
