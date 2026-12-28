@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#123"><script type="importmap">{"imports":{"three":"../../vendor/three.module.js"}}</script>
+<script type=module>
+import * as THREE from 'three';import{GLTFLoader}from'../../vendor/GLTFLoader.js';import{toon,G,dress}from'../../js/materials.js';
+const q=new URLSearchParams(location.search),names=q.get('m').split(','),W=+(q.get('w')||420),H=+(q.get('h')||360),views=(q.get('v')||'35,15;0,5;90,0;160,30').split(';').map(a=>a.split(',').map(Number));
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(W*views.length,H*names.length);document.body.append(R.domElement);R.setScissorTest(true);R.autoClear=false;R.toneMapping=THREE.NoToneMapping;
+const t=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1);t.needsUpdate=true;G.uCaus.value=t;const TL=new THREE.TextureLoader(),ld=u=>new Promise(r=>TL.load(u,x=>{x.wrapS=x.wrapT=1000;r(x)}));G.uDA.value=await ld('../../assets/tex/detailA.jpg');G.uDB.value=await ld('../../assets/tex/detailB.jpg');G.uFogDen.value=.0005;G.uAbs.value.set(0,0,0);G.uSunDir.value.set(.45,.8,.55).normalize();G.uGlowI.value=0;G.uSRGB.value=1;
+const L=new GLTFLoader();
+for(let r=0;r<names.length;r++){const g=await L.loadAsync('../../assets/models/'+names[r]+'.glb');const S=new THREE.Scene();S.background=new THREE.Color('#5fb8cf');S.add(new THREE.DirectionalLight());const ex=g.scene.userData;S.add(g.scene);
+ const kind=q.get('k')||'fish';const ms=[];g.scene.traverse(o=>o.isMesh&&ms.push(o));for(const o of ms){o.frustumCulled=false;const f=o.isSkinnedMesh?{}:(ex.body?{fish:1,body:ex.body,vwave:ex.vwave}:{});
+  if(o.name.startsWith('eyes'))dress(o,{...f,eyes:1,double:0,...(ex.eye||{}),lid:ex.lid||'#a8672f'},{outline:0});else dress(o,{...f,double:1,scarf:o.isSkinnedMesh,accent:'#ff5a4a',gloss:ex.gloss??.2,...(ex.det?{det:ex.det,deriv:1}:{})},{outline:q.get('o')??1});
+  const u=o.material.uniforms;if(q.get('jaw'))u.uPose.value.x=+q.get('jaw');if(q.get('amp'))u.uSw.value.y=+q.get('amp');else u.uSw.value.y=0;if(ex.eye){u.uEye.value.set(ex.eye.lid0||0,ex.eye.ang||0,ex.eye.iris||.72,ex.eye.slit||0)}if(q.get('inf'))u.uPose.value.z=+q.get('inf');u.uPose.value.w=.1;}
+ g.scene.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(g.scene),c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3()).length();const z=+(q.get('z')||1);if(q.get('c'))c.fromArray(q.get('c').split(',').map(Number));G.uWaterY.value=1e4;
+ views.forEach(([a,e],i)=>{const cam=new THREE.PerspectiveCamera(28,W/H,.01,1e4),d=s*1.75/z;a*=Math.PI/180;e*=Math.PI/180;cam.position.set(c.x+Math.sin(a)*Math.cos(e)*d,c.y+Math.sin(e)*d,c.z+Math.cos(a)*Math.cos(e)*d);cam.lookAt(c);const vy=H*(names.length-1-r);R.setViewport(i*W,vy,W,H);R.setScissor(i*W,vy,W,H);R.setClearColor('#5fb8cf');R.clear();R.render(S,cam);});}
+document.title='ok';
+</script>
