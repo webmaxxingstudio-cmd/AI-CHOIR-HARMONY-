@@ -39,7 +39,7 @@ Pas d'étape de construction. Il faut un navigateur avec WebGL 2.
 - Remplacés par plus simple : antialiasing temporel, flou de mouvement, nuages volumétriques, fourrure en couches, relief de parallaxe.
 - La physique, les déplacements des habitants, les particules et toutes les animations sont écrits ici, sans Jolt, Recast, Effekseer ni bibliothèque d'animations.
 - Le jeu à deux a été essayé avec une salle simulée, pas encore entre deux vrais appareils.
-- La fluidité n'a pas été mesurée sur une vraie carte graphique. Le jeu baisse seul la finesse de l'image quand il passe sous 45 images par seconde.
+- La fluidité n'a pas été mesurée sur une vraie carte graphique. Le jeu baisse seul la finesse de l'image quand il passe sous 54 images par seconde.
 
 ## Licences
 

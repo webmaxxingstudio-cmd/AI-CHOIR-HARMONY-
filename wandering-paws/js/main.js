@@ -24,7 +24,7 @@ import * as R from './rules.js';
 import { clamp, damp, smooth, TAU } from './util.js';
 const KEY = 'wandering-paws-v1', SETK = 'wandering-paws-reglages', frame = () => new Promise(r => requestAnimationFrame(() => r()));
 // [millions de pixels dessinés, détail] : la toile reste toujours à la finesse de l'écran, seule la scène change de taille
-const STEPS = [[4.4, 0], [3.1, 0], [2.3, 0], [1.75, 1], [1.35, 1], [1.0, 1], [.8, 2], [.6, 2]];
+const STEPS = [[4.4, 0, 1], [3.1, 0, .92], [2.3, 0, .86], [1.75, 1, .8], [1.35, 1, .74], [1.0, 1, .68], [.75, 2, .62], [.5, 2, .52]]; // millions de pixels au plus, réglage de détail, part de la fenêtre au plus
 const DET = [{ grass: 26000, lod: 90, half: 0, far: 560, fauna: 9, sh: [2048, 74], post: { ink: 1, ao: 1, rays: 1, msaa: 4 }, parts: 1 }, { grass: 16000, lod: 62, half: 1, far: 430, fauna: 7, sh: [1536, 62], post: { ink: 1, ao: 1, rays: 0, msaa: 2 }, parts: .7 }, { grass: 8000, lod: 40, half: 1, far: 320, fauna: 5, sh: [1024, 52], post: { ink: 1, ao: 0, rays: 0, msaa: 0 }, parts: .45 }];
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } } };
 class Game {
@@ -37,7 +37,7 @@ class Game {
   }
   get space() { return this.indoor ? this.indoor.space : this.R.space; }
   // ---------- qualité ----------
-  applyQuality() { const q = this.set.quality; if (q !== 'auto') this.step = { belle: 1, moyenne: 3, legere: 6 }[q] ?? this.step; const [mp, d] = STEPS[this.step], D = DET[d]; this.post.mp = mp; this.atmos.half = D.half; const g = this.q?.grass; this.q = D; this.post.setQuality(D.post); this.atmos.setShadow(...D.sh); if (g && g !== D.grass) this.R?.setGrass(D); this.resize(); this.fr = [0, 0, 0]; }
+  applyQuality() { const q = this.set.quality; if (q !== 'auto') this.step = { belle: 1, moyenne: 3, legere: 6 }[q] ?? this.step; const [mp, d, part] = STEPS[this.step], D = DET[d]; this.post.mp = mp; this.post.part = part; this.atmos.half = D.half; const g = this.q?.grass; this.q = D; this.post.setQuality(D.post); this.atmos.setShadow(...D.sh); if (g && g !== D.grass) this.R?.setGrass(D); this.resize(); this.fr = [0, 0, 0]; }
   resize() { const w = innerWidth, h = innerHeight, pr = Math.min(devicePixelRatio || 1, 2); if (this.sz !== w + 'x' + h + pr) { this.sz = w + 'x' + h + pr; this.renderer.setPixelRatio(pr); this.renderer.setSize(w, h, false); } this.cam?.size(w, h); if (this.post) this.post.size = null; }
   pace(ms) { // mesure une à deux secondes, ajuste d'un cran
     if (this.set.quality !== 'auto' || this.hold > 0) { this.hold -= ms / 1000; return; } const f = this.fr; f[0] += ms; f[1]++; if (f[0] < (f[1] * 1000 / f[0] < 45 ? 900 : 2000)) return; const fps = f[1] * 1000 / f[0]; f[0] = f[1] = 0; let n = this.step; if (fps < 38) n += 2; else if (fps < 54) n++; else if (fps > 58.5) { if (++f[2] >= 5 && this.step > (this.floor || 0)) { f[2] = 0; n--; } } if (fps < 54) { f[2] = 0; this.floor = Math.min(this.step + 1, STEPS.length - 1); } n = clamp(n, 0, STEPS.length - 1); if (n !== this.step) { this.step = n; this.applyQuality(); this.hold = 1.5; } }
