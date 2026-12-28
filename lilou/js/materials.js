@@ -21,7 +21,7 @@ vec3 waterFog(vec3 dir,float camY){ // couleur de la masse d'eau dans une direct
 vec3 skyCol(vec3 d){ float y=max(d.y,0.); vec3 c=mix(uSkyH,uSkyT,1.-exp(-y*3.2)); float s=max(dot(d,uSunDir),0.); return c+uSunCol*(pow(s,8.)*.16+pow(s,90.)*.35); }
 vec3 fogIt(vec3 col,vec3 wp){
   vec3 d=wp-cameraPosition; float len=length(d); vec3 dir=d/max(len,1e-4); float y0=cameraPosition.y-uWaterY,y1=wp.y-uWaterY;
-  float t=y0<0.?(y1<0.?1.:y0/(y0-y1)):(y1<0.?1.-y0/(y0-y1):0.); float dw=len*clamp(t,0.,1.),da=len-dw;
+  float t=y0<0.?(y1<0.?1.:y0/min(y0-y1,-1e-5)):(y1<0.?1.-y0/max(y0-y1,1e-5):0.); float dw=len*clamp(t,0.,1.),da=len-dw;
   col*=exp(-dw*uAbs); float f=1.-exp(-pow(dw*uFogDen,1.35)); vec3 fw=waterFog(dir,min(cameraPosition.y,uWaterY)); float g=1.-exp(-da*uAirDen);
   if(y0<0.){ col=mix(col,skyCol(normalize(vec3(dir.x,abs(dir.y)*.5+.02,dir.z))),g); col=mix(col,fw,f);} else { col=mix(col,mix(uFogUp,uFogDn,.45),f); col=mix(col,skyCol(normalize(vec3(dir.x,.03,dir.z))),g);} return col; }
 `;
@@ -92,7 +92,7 @@ void main(){
   #ifdef USE_INSTANCING
   M=modelMatrix*instanceMatrix;
   #endif
-  vec4 worldPosition=M*vec4(transformed,1.); vec3 wn=normalize(mat3(M)*objectNormal);
+  vec4 worldPosition=M*vec4(transformed,1.); vec3 wn=mat3(M)*objectNormal; wn/=max(length(wn),1e-5);
   #ifdef SWAY
   sway(worldPosition.xyz,M[3].xyz);
   #endif
@@ -124,8 +124,13 @@ varying vec3 vICol;
 #ifdef DETAIL
 uniform vec4 uDet; // canal, échelle, force, bosse
 uniform vec4 uMoss; uniform vec3 uMossC2;
+#endif
+#if defined(DETAIL) || defined(TERRAIN)
 float chan(vec2 p,float c){ vec3 t=c<2.5?texture2D(uDA,p).rgb:texture2D(uDB,p).rgb; float k=mod(c,3.); return k<.5?t.r:(k<1.5?t.g:t.b); }
 float tri(vec3 p,vec3 n,float c){ vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z; return chan(p.zy,c)*w.x+chan(p.xz,c)*w.y+chan(p.xy,c)*w.z; }
+#endif
+#ifdef DERIV
+vec3 relief(vec3 p,vec3 n,float c){ vec3 a=abs(n); float e=.0045; if(a.y>=a.x&&a.y>=a.z){float h=chan(p.xz,c);return vec3(chan(p.xz+vec2(e,0.),c)-h,0.,chan(p.xz+vec2(0.,e),c)-h)/e;} if(a.x>=a.z){float h=chan(p.zy,c);return vec3(0.,chan(p.zy+vec2(0.,e),c)-h,chan(p.zy+vec2(e,0.),c)-h)/e;} float h=chan(p.xy,c);return vec3(chan(p.xy+vec2(e,0.),c)-h,chan(p.xy+vec2(0.,e),c)-h,0.)/e; }
 #endif
 #ifdef TERRAIN
 uniform vec3 uT0,uT1,uT2,uT3,uT4; uniform vec4 uTk; // sable sombre/clair, roche sombre/claire, mousse ; (canal sol, écume, moussage, échelle)
@@ -152,7 +157,7 @@ return 1.;
 #endif
 }
 void main(){
-  vec3 N=normalize(vN);
+  vec3 N=vN/max(length(vN),1e-4);
   #ifndef FOLIAGE
   if(!gl_FrontFacing) N=-N;
   #endif
@@ -176,7 +181,7 @@ void main(){
   #endif
     vec3 wn=N; float d=tri(dp,wn,uDet.x); float d2=tri(dp*.31+3.7,wn,uDet.x); float dd=(d-.5)*uDet.z+(d2-.5)*uDet.z*.8; alb*=1.+dd*1.5;
     #ifdef DERIV
-    vec3 dx=dFdx(vW),dy=dFdy(vW); float hx=dFdx(d),hy=dFdy(d); vec3 r1=cross(dy,N),r2=cross(N,dx); float det=dot(dx,r1); vec3 gr=sign(det)*(hx*r1+hy*r2); float fade=smoothstep(60.,8.,distance(cameraPosition,vW)); N=normalize(abs(det)*N-gr*uDet.w*fade/uDet.y*.12);
+    { float fade=smoothstep(46.,6.,distance(cameraPosition,vW)); if(fade>.01) N=normalize(N-relief(dp,wn,uDet.x)*uDet.w*fade*.022); }
     #endif
     float m=smoothstep(.42,.80,N.y+(d2-.5)*.75+(d-.5)*.3)*uMoss.a; alb=mix(alb,mix(uMoss.rgb,uMossC2,clamp(d*.9+.05,0.,1.)),m); }
   #endif
@@ -185,7 +190,7 @@ void main(){
     vec3 fc=mix(uT0,uT1,clamp(ds*.55+ds2*.35+big*.5-.18,0.,1.)); vec3 rc=mix(uT2,uT3,clamp(dr*.75+dr2*.55-.16+vW.y*.004,0.,1.)); float str=smoothstep(.35,.65,fract(vW.y*.16+dr2*.9+big*.6)); rc*=.86+.2*str;
     alb=mix(rc,fc,fl); float ms=smoothstep(.55,.72,big+ds2*.35-.2+vC.g*.6)*uTk.z; alb=mix(alb,uT4*(.65+.7*ds2),ms*mix(.55,1.,fl)); float h=mix(dr,ds,fl);
     #ifdef DERIV
-    vec3 dx=dFdx(vW),dy=dFdy(vW); float hx=dFdx(h),hy=dFdy(h); vec3 r1=cross(dy,N),r2=cross(N,dx); float det=dot(dx,r1); vec3 gr=sign(det)*(hx*r1+hy*r2); float fade=smoothstep(55.,6.,distance(cameraPosition,vW)); N=normalize(abs(det)*N-gr*mix(1.6,.75,fl)*fade);
+    { float fade=smoothstep(50.,6.,distance(cameraPosition,vW)); if(fade>.01) N=normalize(N-(fl>.5?relief(vW*(uTk.x>2.5?.085:.12),vec3(0.,1.,0.),uTk.x)*.018:relief(vW*.055,N,1.)*.034)*fade); }
     #endif
     alb*=vC.r; float wl=vW.y-uWaterY; float band=smoothstep(.55,.0,abs(wl-.08-.18*sin(vW.x*1.3+uTime*1.1)*sin(vW.z*1.1-uTime*.8))-.05); alb=mix(alb,alb*.55,smoothstep(1.4,.2,wl)*step(0.,wl)*.8); alb=mix(alb,vec3(.95,1.,1.),band*uTk.y*smoothstep(.35,.6,vn(vW.xz*1.6+uTime*.25)+.15)); }
   #endif
@@ -210,9 +215,9 @@ void main(){
   #ifdef OUTLINE
   col=alb*vec3(.20,.14,.20)*(amb*.7+.3)*1.05+uFlashC*uFlash; 
   #endif
-  col=fogIt(col,vW); if(uSRGB>.5){col=1.-exp(-col*1.25);col=pow(col,vec3(1./2.2));} gl_FragColor=vec4(col,uAlpha);
+  col=fogIt(col,vW); if(uSRGB>.5){col=1.-exp(-col*1.25);col=pow(col,vec3(1./2.2));} if(!(col.r>=0.&&col.g>=0.&&col.b>=0.&&col.r+col.g+col.b<200.)) col=min(max(alb,0.),1.)*.5; gl_FragColor=vec4(col,uAlpha);
 }`;
-const matCache = [];
+
 /** options : fish, vwave, inst, instCol, sway, eyes, detail{ch,scale,str,bump,moss,mossA}, terrain, outline, skin, scarf, foliage, double… */
 export function toon(o = {}) {
   const u = THREE.UniformsUtils.merge([THREE.UniformsLib.lights, {
@@ -226,7 +231,7 @@ export function toon(o = {}) {
   const d = {}; const f = (k, n) => { if (o[k]) d[n] = 1; };
   f('fish', 'FISH'); f('vwave', 'VWAVE'); f('inst', 'INSTFISH'); f('instCol', 'INSTCOL'); f('sway', 'SWAY'); f('eyes', 'EYES'); f('eyes', 'HASUV'); f('det', 'DETAIL'); f('terrain', 'TERRAIN'); f('outline', 'OUTLINE'); f('scarf', 'SCARF'); f('foliage', 'FOLIAGE'); f('deriv', 'DERIV');
   const m = new THREE.ShaderMaterial({ uniforms: u, defines: d, vertexShader: VERT, fragmentShader: FRAG, lights: true, side: o.outline ? THREE.BackSide : (o.double ? THREE.DoubleSide : THREE.FrontSide), transparent: !!o.transparent });
-  m.toonOpts = o; matCache.push(m); return m;
+  m.toonOpts = o; return m;
 }
 export function depthMat(o) { // matériau d'ombre avec les mêmes déformations
   const m = new THREE.ShaderMaterial({ uniforms: {}, defines: { ...(o.fish && { FISH: 1 }), ...(o.vwave && { VWAVE: 1 }), ...(o.inst && { INSTFISH: 1 }), ...(o.sway && { SWAY: 1 }) }, side: THREE.DoubleSide,
