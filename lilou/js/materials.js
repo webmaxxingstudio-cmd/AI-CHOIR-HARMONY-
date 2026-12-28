@@ -6,7 +6,7 @@ export const G = {
   uTime: U(0), uWaterY: U(30), uSunDir: U(V3(.3, .9, .2).normalize()), uSunCol: U(Col('#fff2d8')), uShade: U(Col('#5a7fc0')), uAmbT: U(Col('#9fe8ff')), uAmbB: U(Col('#3a6a9a')),
   uFogUp: U(Col('#7fe6ee')), uFogDn: U(Col('#0d5c94')), uFogDen: U(.014), uAbs: U(V3(.018, .004, .002)), uGlow: U(Col('#fff7cf')), uGlowI: U(.7),
   uSkyT: U(Col('#3b8fe0')), uSkyH: U(Col('#cfeeff')), uAirDen: U(.0035), uCaus: U(null), uCausI: U(1), uDA: U(null), uDB: U(null),
-  uPlayer: U(V3(0, -999, 0)), uPush: U(2.2), uLP: U(Array.from({ length: NL }, () => new THREE.Vector4(0, -999, 0, 1))), uLC: U(Array.from({ length: NL }, () => V3(0, 0, 0))), uFlow: U(V3(0, 0, 0)), uCamUW: U(1), uSRGB: U(0),
+  uPlayer: U(V3(0, -999, 0)), uPush: U(2.2), uLP: U(Array.from({ length: NL }, () => new THREE.Vector4(0, -999, 0, 1))), uLC: U(Array.from({ length: NL }, () => V3(0, 0, 0))), uFlow: U(V3(0, 0, 0)), uCamUW: U(1), uSRGB: U(0), uSee: U(0),
 };
 export const GLSL_COMMON = /* glsl */`
 uniform float uTime,uWaterY,uFogDen,uGlowI,uAirDen,uCausI,uCamUW; uniform vec3 uSunDir,uSunCol,uShade,uAmbT,uAmbB,uFogUp,uFogDn,uAbs,uGlow,uSkyT,uSkyH;
@@ -149,6 +149,9 @@ vec3 eyeCol(vec2 p,out float em,out float spec){
   if(uMood>1.5){ float an=atan(p.y,p.x); float sp=sin(r*17.-an-uTime*7.); c=mix(uScl,vec3(.10,.06,.16),smoothstep(-.15,.25,sp)*smoothstep(1.,.92,r)); em=0.; spec=0.; }
   return c; }
 #endif
+#ifdef VOIR
+uniform vec3 uPlayer; uniform float uSee;
+#endif
 float shMask(){ 
 #ifdef USE_SHADOWMAP
 return getShadowMask();
@@ -157,6 +160,9 @@ return 1.;
 #endif
 }
 void main(){
+  #ifdef VOIR
+  if(uSee>.5){ vec3 q=uPlayer-cameraPosition; float l2=dot(q,q),t=dot(vW-cameraPosition,q)/l2; if(t<1.-1.6/sqrt(l2)){ t=max(t,0.); float r=distance(vW,cameraPosition+q*t); float k=smoothstep(2.3,1.1,r)*.86; vec2 g=mod(floor(gl_FragCoord.xy),4.); float b=mod(g.x*2.+g.y*3.,4.)*4.+mod(g.x+g.y*2.,4.); if((b+.5)/16.<k) discard; } }
+  #endif
   vec3 N=vN/max(length(vN),1e-4);
   #ifndef FOLIAGE
   if(!gl_FrontFacing) N=-N;
@@ -169,6 +175,7 @@ void main(){
   alb=mix(alb,uAccent*(alb.g*1.1),smoothstep(.4,.7,vR.w));
   #endif
   alb*=uTint;
+  vec3 Ng=N;
   #ifdef EYES
   { vec2 lk=vUv; float ee,ss; alb=eyeCol(lk,ee,ss); em=ee; sp0=ss; gl=.6; }
   #endif
@@ -194,9 +201,13 @@ void main(){
     #endif
     alb*=vC.r; float wl=vW.y-uWaterY; float band=smoothstep(.55,.0,abs(wl-.08-.18*sin(vW.x*1.3+uTime*1.1)*sin(vW.z*1.1-uTime*.8))-.05); alb=mix(alb,alb*.55,smoothstep(1.4,.2,wl)*step(0.,wl)*.8); alb=mix(alb,vec3(.95,1.,1.),band*uTk.y*smoothstep(.35,.6,vn(vW.xz*1.6+uTime*.25)+.15)); }
   #endif
-  float sh=shMask(); float ndl=dot(N,uSunDir); float wrap=ndl*.5+.5; float soft=uSoft; float lit=smoothstep(.5-soft,.5+soft,wrap*mix(.62,1.,sh)); lit*=mix(.35,1.,sh);
+  vec3 Ns=normalize(mix(Ng,N,.5)); float sh=shMask(); float ndl=dot(Ns,uSunDir); float wrap=ndl*.5+.5; float soft=uSoft; float lit=smoothstep(.5-soft,.5+soft,wrap*mix(.62,1.,sh)); lit*=mix(.35,1.,sh);
   float uw=smoothstep(.4,-.6,vW.y-uWaterY); float dep=clamp((uWaterY-vW.y)/60.,0.,1.);
-  vec3 amb=mix(uAmbB,uAmbT,N.y*.5+.5); vec3 L=amb*.55+mix(uShade*.55,uSunCol*1.05,lit);
+  float ay=N.y*.5+.5;
+  #ifdef FOLIAGE
+  ay=max(ay,.42);
+  #endif
+  vec3 amb=mix(uAmbB,uAmbT,ay); vec3 L=amb*.55+mix(uShade*.55,uSunCol*1.05,lit);
   vec2 cuv=(vW.xz+uSunDir.xz/max(uSunDir.y,.3)*(uWaterY-vW.y))*.052; float ca=min(texture2D(uCaus,cuv).r,texture2D(uCaus,cuv*.83+.37).r); L+=uSunCol*ca*uCausI*uw*(1.-dep*.75)*smoothstep(-.15,.6,ndl)*mix(.25,1.,sh);
   for(int i=0;i<${NL};i++){ vec3 ld=uLP[i].xyz-vW; float dl=length(ld); float at=sq(clamp(1.-dl/uLP[i].w,0.,1.)); if(at>.0005){ ld/=max(dl,.001); L+=uLC[i]*at*(smoothstep(-.35,.55,dot(N,ld))*.85+.15); } }
   #ifdef FOLIAGE
@@ -229,7 +240,7 @@ export function toon(o = {}) {
   }]);
   for (const k in G) u[k] = G[k];
   const d = {}; const f = (k, n) => { if (o[k]) d[n] = 1; };
-  f('fish', 'FISH'); f('vwave', 'VWAVE'); f('inst', 'INSTFISH'); f('instCol', 'INSTCOL'); f('sway', 'SWAY'); f('eyes', 'EYES'); f('eyes', 'HASUV'); f('det', 'DETAIL'); f('terrain', 'TERRAIN'); f('outline', 'OUTLINE'); f('scarf', 'SCARF'); f('foliage', 'FOLIAGE'); f('deriv', 'DERIV');
+  f('fish', 'FISH'); f('vwave', 'VWAVE'); f('inst', 'INSTFISH'); f('instCol', 'INSTCOL'); f('sway', 'SWAY'); f('eyes', 'EYES'); f('eyes', 'HASUV'); f('det', 'DETAIL'); f('terrain', 'TERRAIN'); f('outline', 'OUTLINE'); f('scarf', 'SCARF'); f('foliage', 'FOLIAGE'); f('deriv', 'DERIV'); if ((o.det || o.sway) && !o.fish && !o.terrain && !o.scarf) d.VOIR = 1;
   const m = new THREE.ShaderMaterial({ uniforms: u, defines: d, vertexShader: VERT, fragmentShader: FRAG, lights: true, side: o.outline ? THREE.BackSide : (o.double ? THREE.DoubleSide : THREE.FrontSide), transparent: !!o.transparent });
   m.toonOpts = o; return m;
 }
