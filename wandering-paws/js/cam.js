@@ -1,0 +1,31 @@
+// Caméra à la troisième personne : souple, jamais dans un mur, plus large quand ça va vite.
+import * as T from '../vendor/three.module.min.js';
+import { clamp, damp, dampAngle, lerp, smooth, wrapPi } from './util.js';
+const V = new T.Vector3(), L = new T.Vector3();
+export class Cam {
+  constructor(G) { this.G = G; this.c = new T.PerspectiveCamera(56, 1, .35, 1900); this.yaw = 0; this.pitch = .22; this.dist = 14; this.d = 14; this.vd = 56; this.tgt = new T.Vector3(); this.shake = 0; this.idle = 9; this.fov = 56; this.zoom = 1; this.film = null; this.arrive = 0; this.kick = 0; }
+  size(w, h) { this.c.aspect = w / h; this.base = w < h ? 68 : 56; this.c.updateProjectionMatrix(); }
+  snap(yaw) { this.yaw = yaw; const f = this.focus(); this.tgt.copy(f); this.d = this.dist; }
+  focus() { const G = this.G, h = G.hero; if (h.mode === 'drive' || h.mode === 'passenger') return V.set(G.van.pos.x, G.van.pos.y + 8, G.van.pos.z); const y = h.mode === 'sit' ? 3.4 : h.mode === 'dive' ? 2 : 3.9; return V.set(h.pos.x, h.pos.y + y + (h.seatOff || 0), h.pos.z); }
+  update(dt, inp) {
+    const G = this.G, h = G.hero, c = this.c; this.shake = damp(this.shake, 0, 6, dt); const calm = G.set.calm; let fov = this.base;
+    if (this.film) { this.film(dt, c); if (this.film) { this.after(dt, c, this.filmFov || fov); return; } }
+    const drv = h.mode === 'drive' || h.mode === 'passenger'; if (inp && !G.lock) { if (Math.abs(inp.look[0]) + Math.abs(inp.look[1]) > .5) this.idle = 0; this.yaw -= inp.look[0] * .0052 / this.zoom; this.pitch = clamp(this.pitch + inp.look[1] * .0042 / this.zoom, h.mode === 'photo' || this.photo ? -1.1 : -.55, 1.25); if (this.photo) this.zoom = clamp(this.zoom - inp.zoom * .12, 1, 6); else if (drv) this.vd = clamp(this.vd + inp.zoom * 2.5, 40, 80); else this.dist = clamp(this.dist + inp.zoom, 6, 30); } this.idle += dt;
+    const f = this.focus(); this.tgt.x = damp(this.tgt.x, f.x, drv ? 16 : 14, dt); this.tgt.z = damp(this.tgt.z, f.z, drv ? 16 : 14, dt); this.tgt.y = damp(this.tgt.y, f.y, drv ? 6 : 7, dt); if (this.tgt.distanceTo(f) > 40) this.tgt.copy(f);
+    if (drv && G.van.view) { const v = G.van; v.g.updateMatrixWorld(true); c.position.set(-2.2, 8.0, -3.0).applyMatrix4(v.body.matrixWorld); const ly = this.idle < 1.6 ? wrapPi(this.yaw - v.yaw) : 0; if (this.idle >= 1.6) { this.yaw = dampAngle(this.yaw, v.yaw, 5, dt); this.pitch = damp(this.pitch, .1, 3, dt); } c.quaternion.copy(v.body.getWorldQuaternion(new T.Quaternion())); c.rotateY(ly); c.rotateX(-(this.pitch - .06)); this.after(dt, c, 66); return; }
+    // se replace doucement derrière le mouvement
+    if (drv) { if (this.idle > .9 && Math.abs(G.van.v) > 3) { this.yaw = dampAngle(this.yaw, G.van.yaw + (G.van.v < -4 ? Math.PI * 0 : 0), 2.4, dt); this.pitch = damp(this.pitch, .30, 1.2, dt); } }
+    else if (this.idle > 1.6 && h.speed > 4 && !this.photo && !G.indoor) { const d = wrapPi(h.yaw - this.yaw); if (Math.abs(d) < 2.6) this.yaw += d * (1 - Math.exp(-(h.mode === 'mount' ? 2.2 : .75) * dt)); if (h.mode === 'mount' || h.mode === 'glide') this.pitch = damp(this.pitch, h.mode === 'glide' ? .34 : .26, 1, dt); }
+    let want = drv ? this.vd + clamp(Math.abs(G.van.v) / 58) * 12 : this.dist; if (h.mode === 'mount') want = Math.max(want, G.mount?.cam || 18); if (h.mode === 'glide') want = Math.max(want, 18); if (G.indoor) want = clamp(this.dist * 1.5, 16, G.indoor.cam || 26); const sp = drv ? Math.abs(G.van.v) / 58 : 0; if (!calm) { if (drv) fov += 8 * sp; else if (h.mode === 'glide') fov += 7; else if (h.mode === 'mount') fov += 12 * clamp((G.mount?.sp || 0) / 60); else if (h.speed > 15) fov += 5; }
+    let yaw = this.yaw, pit = this.pitch; const talk = G.talk; if (talk) { want = 11; const a = Math.atan2(talk.x - h.pos.x, talk.z - h.pos.z); const s = Math.sin(wrapPi(this.yaw - a)) >= 0 ? 1 : -1; this.yaw = dampAngle(this.yaw, a + s * 1.95 * 1, 3, dt); this.pitch = damp(this.pitch, .12, 3, dt); yaw = this.yaw; pit = this.pitch; this.tgt.x = lerp(this.tgt.x, (h.pos.x + talk.x) / 2, 1 - Math.exp(-5 * dt)); this.tgt.z = lerp(this.tgt.z, (h.pos.z + talk.z) / 2, 1 - Math.exp(-5 * dt)); fov = this.base - 8; }
+    if (G.indoor) { pit = clamp(pit, .25, 1.2); }
+    if (this.photo) { h.ch.headWorld(L); L.y += 1.2; c.position.copy(L); c.rotation.set(-pit + .15, yaw, 0, 'YXZ'); c.fov = this.base / this.zoom; c.updateProjectionMatrix(); c.updateMatrixWorld(); return; }
+    const dir = (a, p) => V.set(Math.sin(a) * Math.cos(p), Math.sin(p), Math.cos(a) * Math.cos(p)), S = G.indoor ? null : G.space, t = this.tgt; let d = want;
+    if (S) { const test = (a, p, m) => { dir(a, p); return S.ray(t.x, t.y, t.z, t.x + V.x * m, t.y + V.y * m, t.z + V.z * m, .5) * m; }; let best = test(yaw, pit, want); if (best < want * .55 && !drv) { let ba = 0, bp = 0, bs = best; for (let i = 1; i <= 5; i++) for (const s of [1, -1]) for (const q of [0, .25, .55]) { const r = test(yaw + s * i * .22, pit + q, want) - i * .5 - q; if (r > bs + 1.5) { bs = r; ba = s * i * .22; bp = q; } } if (this.idle > .5) { this.yaw += ba * (1 - Math.exp(-2.6 * dt)); this.pitch = clamp(this.pitch + bp * (1 - Math.exp(-2 * dt)), -.5, 1.2); } } d = Math.max(drv ? 22 : 3.2, best - .4); }
+    this.d = d < this.d ? damp(this.d, d, 16, dt) : damp(this.d, d, 2.6, dt); dir(yaw, pit); const pd = this.d; c.position.set(t.x + V.x * pd, t.y + V.y * pd, t.z + V.z * pd); if (S) { const g = (h.mode === 'dive' ? S.base(c.position.x, c.position.z) : Math.max(S.base(c.position.x, c.position.z), h.mode === 'swim' ? .8 : -50)) + 1.1; if (c.position.y < g) c.position.y = g; if (h.mode === 'dive' && c.position.y > -.8) c.position.y = -.8; }
+    L.copy(t); if (drv) { L.x -= Math.sin(G.van.yaw) * 8 * sp; L.z -= Math.cos(G.van.yaw) * 8 * sp; }
+    if (this.arrive > 0) { this.arrive = Math.max(0, this.arrive - dt / 3.4); const u = smooth(0, 1, this.arrive); c.position.y += u * 150; c.position.x += Math.sin(yaw) * u * 120; c.position.z += Math.cos(yaw) * u * 120; }
+    c.up.set(0, 1, 0); c.lookAt(L); this.after(dt, c, fov);
+  }
+  after(dt, c, fov) { if (this.shake > .01 && !this.G.set.calm) { const t = this.G.t * 40; c.position.x += Math.sin(t) * this.shake; c.position.y += Math.sin(t * 1.3) * this.shake; } this.fov = damp(this.fov, fov, 3.5, dt); if (Math.abs(c.fov - this.fov) > .02) { c.fov = this.fov; c.updateProjectionMatrix(); } c.updateMatrixWorld(); }
+}

@@ -1,0 +1,129 @@
+@font-face{font-family:"Changa One";src:url(fonts/changa-one-latin-400-normal.woff2) format("woff2");font-style:normal;font-display:swap}
+@font-face{font-family:"Changa One";src:url(fonts/changa-one-latin-400-italic.woff2) format("woff2");font-style:italic;font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito-latin-900-normal.woff2) format("woff2");font-weight:900;font-display:swap}
+:root{color-scheme:light;--ink:#1B1430;--text:#33395C;--soft:#6A6F93;--paper:#FFFDF6;--cream:#F4EBD8;--turq:#14A49F;--honey:#FFC62B;--blue:#2F8FE6;--green:#45B05A;--red:#E9483C;--pink:#FF7FAE;--fs:16px;--sk:-7deg;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#1B1430;overscroll-behavior:none}
+body{font:700 var(--fs)/1.4 Nunito,system-ui,sans-serif;color:var(--text);user-select:none;-webkit-user-select:none;touch-action:none}
+body.big{--fs:19px}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;outline:none;touch-action:none}
+#ui{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#ui>*{position:absolute}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;pointer-events:auto;touch-action:manipulation}
+[hidden]{display:none!important}
+.ic{width:1.35em;height:1.35em;fill:currentColor;flex:none}
+.t{font:italic 400 1em/1 "Changa One",Impact,sans-serif;letter-spacing:.01em}
+/* bouton penché, bord d'encre, tranche épaisse */
+.b{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:46px;padding:.45em 1.15em;border:0;background:none;color:var(--ink);font:italic 400 1.15em/1.05 "Changa One",Impact,sans-serif;text-align:center;isolation:isolate}
+.b::before{content:"";position:absolute;inset:0;z-index:-1;transform:skewX(var(--sk));background:var(--bg,var(--honey));border:3.5px solid var(--ink);border-radius:9px;box-shadow:0 5px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.b:hover::before{filter:brightness(1.07)}
+.b:active{transform:translateY(4px)}.b:active::before{box-shadow:0 1px 0 var(--ink)}
+.b:focus-visible::before{outline:4px solid var(--blue);outline-offset:3px}
+.b.w{--bg:var(--paper)}.b.q{--bg:var(--turq);color:#fff}.b.r{--bg:var(--red);color:#fff}.b.g{--bg:var(--green);color:#fff}.b.u{--bg:var(--blue);color:#fff}
+.b[disabled]{opacity:.45;cursor:default;transform:none}
+.b.s{min-height:40px;font-size:1em;padding:.3em .85em}
+/* HUD */
+#hud{inset:calc(12px + var(--st)) calc(14px + var(--sr)) calc(12px + var(--sb)) calc(14px + var(--sl))}
+#hud>*{position:absolute}
+#tl{left:0;top:0;display:flex;gap:12px;align-items:flex-start}
+#map{width:132px;height:132px;border-radius:50%;border:5px solid var(--ink);background:#5a9a5a;box-shadow:0 0 0 3px var(--paper),0 0 0 7px var(--ink),0 9px 0 4px rgba(27,20,48,.35);display:block;margin:7px;pointer-events:auto;cursor:pointer}
+#info{display:flex;flex-direction:column;gap:7px;padding-top:4px}
+.chip{align-self:flex-start;display:flex;align-items:center;gap:.4em;background:var(--ink);color:#fff;padding:.28em .8em .3em;border-radius:7px;transform:skewX(var(--sk));font:italic 400 1.1em/1.1 "Changa One",sans-serif;font-variant-numeric:tabular-nums}
+.chip>*{transform:skewX(calc(var(--sk)*-1))}.chip.h{background:var(--honey);color:var(--ink);box-shadow:0 0 0 3px var(--ink)}
+.chip i.pip{width:.85em;height:.85em;border-radius:50%;background:#FFF1B8;box-shadow:0 0 0 2.5px var(--ink),inset -2px -2px 0 #E09A1B}
+#needs{display:grid;gap:5px}
+.nd{display:flex;align-items:center;gap:6px;height:17px;color:#fff}
+.nd .ic{width:19px;height:19px;stroke:var(--ink);stroke-width:4;paint-order:stroke;overflow:visible}
+.nd b{display:block;width:104px;height:13px;background:rgba(27,20,48,.88);border:2.5px solid var(--ink);border-radius:4px;transform:skewX(-14deg);overflow:hidden}
+.nd b i{display:block;height:100%;width:100%;transform-origin:0 0;background:var(--c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);transition:transform .4s}
+.nd.low{animation:low .7s infinite alternate}@keyframes low{to{transform:translateX(4px)}}
+#tr{right:0;top:0;display:flex;flex-direction:column;align-items:flex-end;gap:10px;max-width:min(330px,46vw)}
+#obj{position:relative;padding:10px 18px 11px 20px;color:#fff;text-align:left;isolation:isolate;border:0;background:none;font-weight:700;line-height:1.28;text-wrap:pretty}
+#obj::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--ink);border-radius:9px;transform:skewX(var(--sk));border-left:8px solid var(--honey);opacity:.93}
+#obj small{display:block;color:var(--honey);font:italic 400 1.02em/1.1 "Changa One",sans-serif;margin-bottom:2px}
+#obj em{font-style:normal;color:#9FE8E2;margin-left:.3em}
+#lu{display:flex;gap:5px;padding-right:4px}#lu i{width:15px;height:15px;transform:rotate(45deg);background:rgba(27,20,48,.6);border:2.5px solid var(--ink);border-radius:3px}#lu i.on{background:var(--honey);box-shadow:0 0 10px #ffdf7a}
+#menuB{pointer-events:auto}
+#br{right:0;bottom:0;display:flex;flex-direction:column;align-items:flex-end;gap:11px}
+.act{max-width:min(420px,60vw)}.act kbd{display:grid;place-items:center;min-width:1.6em;height:1.6em;border-radius:5px;background:var(--ink);color:#fff;font:italic 400 .92em/1 "Changa One",sans-serif}
+.act.hot::before{animation:hot .25s infinite alternate}@keyframes hot{to{background:#fff}}
+#jump{width:84px;height:84px;padding:0}#jump::before{border-radius:50%;transform:none}#jump .ic{width:38px;height:38px}
+#bl{left:0;bottom:0;display:flex;gap:7px}
+.slot{position:relative;width:62px;height:62px;padding:0;border:0;background:none;isolation:isolate}
+.slot::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(255,253,246,.93);border:3.5px solid var(--ink);border-radius:9px;transform:skewX(-5deg);box-shadow:0 4px 0 var(--ink)}
+.slot.on::before{background:var(--honey)}.slot:focus-visible::before{outline:4px solid var(--blue);outline-offset:2px}.slot:active{transform:translateY(3px)}
+.slot .it{width:100%;height:100%;display:block;padding:3px;object-fit:contain}
+.slot span{position:absolute;right:3px;bottom:0;font:italic 400 1.05em/1.1 "Changa One",sans-serif;color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill}
+.slot kbd{position:absolute;left:5px;top:3px;font:700 .72rem/1 Nunito;color:var(--soft)}
+#spd{left:50%;bottom:4px;transform:translateX(-50%);display:flex;align-items:flex-end;gap:14px;color:#fff}
+#spd .n{font:italic 400 3.6rem/.85 "Changa One",sans-serif;-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;font-variant-numeric:tabular-nums;min-width:2.1ch;text-align:right}
+#spd small{font:italic 400 1.15rem/1 "Changa One",sans-serif;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}
+#spd .f{width:120px;height:18px;border:3px solid var(--ink);background:var(--ink);transform:skewX(-14deg);border-radius:5px;overflow:hidden;margin-bottom:6px}#spd .f i{display:block;height:100%;background:var(--honey);transform-origin:0 0}
+#mk{left:0;top:0;width:0;height:0;color:#fff;will-change:transform}
+#mk div{position:absolute;left:-24px;top:-24px;width:48px;height:48px;display:grid;place-items:center}#mk .ic{width:34px;height:34px;fill:var(--honey);stroke:var(--ink);stroke-width:3.4;paint-order:stroke;overflow:visible}
+#mk b{position:absolute;top:22px;left:-50px;width:100px;text-align:center;font:italic 400 1.02rem/1 "Changa One",sans-serif;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
+#toasts{left:50%;top:calc(16px + var(--st));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;width:min(520px,44vw)}
+.toast{background:var(--paper);border:3.5px solid var(--ink);border-radius:10px;padding:.5em 1.1em;box-shadow:0 5px 0 var(--ink);text-align:center;text-wrap:balance;animation:pop .32s cubic-bezier(.3,1.7,.5,1);transition:opacity .3s,transform .3s}.toast.out{opacity:0;transform:translateY(-14px)}
+@keyframes pop{from{opacity:0;transform:scale(.7) translateY(-12px)}}
+#gots{left:50%;bottom:calc(120px + var(--sb));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px}
+.got{display:flex;align-items:center;gap:6px;color:#fff;font:italic 400 1.35rem/1 "Changa One",sans-serif;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;animation:pop .3s cubic-bezier(.3,1.7,.5,1);transition:opacity .3s}.got.out{opacity:0}.got .it{width:52px;height:52px}
+#joy{width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:5px solid rgba(27,20,48,.55);background:rgba(255,253,246,.22)}#joy i{position:absolute;left:35px;top:35px;width:54px;height:54px;border-radius:50%;background:var(--paper);border:4px solid var(--ink)}
+/* panneaux */
+.veil{inset:0;background:rgba(27,20,48,.5);pointer-events:auto;display:grid;place-items:center;padding:calc(14px + var(--st)) calc(14px + var(--sr)) calc(14px + var(--sb)) calc(14px + var(--sl));animation:fade .15s}@keyframes fade{from{opacity:0}}
+.pn{position:relative;width:min(1000px,100%);height:min(660px,100%);display:flex;flex-direction:column;background:var(--paper);border:5px solid var(--ink);border-radius:16px;box-shadow:0 10px 0 var(--ink);animation:pn .28s cubic-bezier(.3,1.5,.5,1)}@keyframes pn{from{transform:translateY(30px) scale(.94);opacity:0}}
+.pn.sm{width:min(620px,100%);height:auto;max-height:100%}
+.hd{display:flex;align-items:center;gap:8px;background:var(--ink);padding:8px 10px;border-radius:9px 9px 0 0;flex:none}
+.hd h2{font:italic 400 1.6rem/1 "Changa One",sans-serif;color:#fff;margin:0 auto 0 8px;text-wrap:balance}
+.tabs{display:flex;gap:6px;overflow-x:auto;flex:1;padding:3px 6px 8px;scrollbar-width:none}.tabs .b{flex:none}.tabs .b[aria-selected=true]{--bg:var(--honey);color:var(--ink)}.tabs .b{--bg:#3A3358;color:#fff}
+.bd{flex:1;min-height:0;overflow:auto;padding:16px 18px 20px;touch-action:pan-y;overscroll-behavior:contain}
+.bd h3{font:italic 400 1.35rem/1.1 "Changa One",sans-serif;color:var(--ink);margin:0 0 10px}.bd h3:not(:first-child){margin-top:20px}.bd p{text-wrap:pretty;max-width:68ch}.mut{color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:9px}
+.grid .slot{width:100%;height:auto;aspect-ratio:1}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;align-items:start}
+.det{background:var(--cream);border-radius:12px;padding:16px;display:grid;gap:10px;justify-items:start;position:sticky;top:0}.det .it{width:110px;height:110px;justify-self:center}.det h3{margin:0}
+.row{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:2.5px solid var(--cream)}.row .it{width:54px;height:54px;flex:none}.row>div{flex:1;min-width:0}.row b{display:block;color:var(--ink)}
+.price{font:italic 400 1.15em/1 "Changa One",sans-serif;color:#9A5B00;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{position:relative;border:4px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--ink);color:#fff;text-align:left;padding:0;display:flex;flex-direction:column;box-shadow:0 5px 0 var(--ink)}.card:active{transform:translateY(3px)}.card:focus-visible{outline:4px solid var(--blue);outline-offset:3px}.card img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}.card div{padding:10px 14px 12px}.card b{font:italic 400 1.3rem/1.1 "Changa One",sans-serif;display:block}.card.on{background:var(--turq)}.card small{font-size:.92em}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}.ph figure{background:#fff;border:3px solid var(--ink);border-radius:6px;padding:6px 6px 8px}.ph img{width:100%;display:block;border-radius:3px}.ph figcaption{font-size:.88em;padding:6px 3px 0;line-height:1.2}
+.sp{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:3px 18px}.sp div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:2px solid var(--cream)}.sp .no{color:var(--soft)}
+.fld{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:2.5px solid var(--cream);flex-wrap:wrap}.fld label,.fld>span{color:var(--ink);flex:1;min-width:150px}.seg{display:flex;gap:7px;flex-wrap:wrap}.seg .b{--bg:var(--cream)}.seg .b[aria-pressed=true]{--bg:var(--turq);color:#fff}
+input[type=range]{width:190px;height:34px;accent-color:var(--turq);pointer-events:auto;touch-action:pan-x}
+input[type=text]{pointer-events:auto;user-select:text;-webkit-user-select:text;font-size:max(16px,1.05em);padding:.5em .8em;border:3.5px solid var(--ink);border-radius:9px;background:#fff;color:var(--ink);width:100%}input[type=text]:focus-visible{outline:4px solid var(--blue)}
+.hearts{color:var(--red);display:inline-flex;gap:2px}.hearts .ic{width:17px;height:17px}.hearts .off{color:#D9CFBF}
+/* dialogue */
+#dlg{left:50%;bottom:calc(20px + var(--sb));transform:translateX(-50%);width:min(760px,calc(100% - 28px));pointer-events:auto;cursor:pointer}
+#dlg .bx{background:var(--paper);border:5px solid var(--ink);border-radius:16px;box-shadow:0 8px 0 var(--ink);padding:30px 26px 22px;min-height:118px;font-size:1.2em;line-height:1.42;color:var(--ink);text-wrap:pretty}
+#dlg .nm{position:absolute;left:22px;top:-22px;background:var(--turq);color:#fff;border:4px solid var(--ink);border-radius:8px;padding:.32em .95em .36em;transform:skewX(var(--sk)) rotate(-1.5deg);font:italic 400 1.35em/1 "Changa One",sans-serif}
+#dlg .go{position:absolute;right:20px;bottom:14px;color:var(--turq);animation:go .5s infinite alternate}#dlg .go .ic{transform:rotate(180deg)}@keyframes go{to{transform:translateY(5px)}}
+#dlg .op{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+/* titres */
+#big{left:0;right:0;top:20%;text-align:center;color:#fff;animation:big .5s cubic-bezier(.2,1.6,.4,1);transition:opacity .5s}@keyframes big{from{transform:scale(1.6) rotate(-3deg);opacity:0}}#big.out{opacity:0}
+#big small{display:inline-block;background:var(--honey);color:var(--ink);border:4px solid var(--ink);padding:.25em 1em .3em;border-radius:8px;transform:skewX(var(--sk));font:italic 400 1.4rem/1.1 "Changa One",sans-serif}
+#big h1{font:italic 400 clamp(2.4rem,7vw,5.4rem)/1 "Changa One",sans-serif;-webkit-text-stroke:16px var(--ink);paint-order:stroke fill;padding:.18em .3em;text-wrap:balance}#big p{font-size:1.2rem;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
+.bar{left:0;right:0;height:0;background:var(--ink);transition:height .5s}#b1{top:0}#b2{bottom:0;display:grid;place-items:center;color:#fff;overflow:hidden;font:italic 400 1.9rem/1 "Changa One",sans-serif}.film .bar{height:11vh}.film #hud,.film #toasts{opacity:0}
+#hud{transition:opacity .3s}
+#fish{right:calc(200px + var(--sr));top:50%;transform:translateY(-50%);width:62px;height:min(330px,62vh);background:var(--ink);border:4px solid var(--paper);border-radius:12px;box-shadow:0 0 0 4px var(--ink)}#fish .z{position:absolute;left:5px;right:22px;background:var(--turq);border-radius:7px}#fish .z.on{background:var(--green)}#fish .p{position:absolute;left:8px;width:28px;height:28px;margin-bottom:-14px;color:var(--honey)}#fish .p .ic{width:28px;height:28px}#fish .g{position:absolute;right:5px;bottom:5px;top:5px;width:11px;background:#3A3358;border-radius:4px;overflow:hidden}#fish .g i{position:absolute;inset:0;background:var(--honey);transform-origin:0 100%}
+#o2{left:50%;top:calc(80px + var(--st));transform:translateX(-50%);display:flex;gap:5px}#o2 i{width:19px;height:19px;border-radius:50%;border:3px solid #fff;background:rgba(143,227,255,.75)}#o2 i.off{opacity:.22}
+#tim{left:50%;top:calc(84px + var(--st));transform:translateX(-50%);color:#fff;font:italic 400 3rem/1 "Changa One",sans-serif;-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;font-variant-numeric:tabular-nums}
+#cam{inset:0}#cam::before{content:"";position:absolute;inset:9% 7%;border:4px solid rgba(255,253,246,.9);border-radius:12px;box-shadow:0 0 0 3px var(--ink),0 0 0 100vmax rgba(27,20,48,.28)}#cam .tp{position:absolute;top:calc(12% + 8px);left:0;right:0;text-align:center;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;font-size:1.1em}#cam .xb{position:absolute;right:9%;top:12%}#cam .zm{position:absolute;left:9%;bottom:13%;display:flex;gap:10px}
+.pc{left:50%;top:50%;width:min(420px,76vw);margin:0;transform:translate(-50%,-50%) rotate(-3deg);background:#fff;border:4px solid var(--ink);border-radius:8px;padding:10px 10px 14px;text-align:center;box-shadow:0 8px 0 var(--ink);animation:pop .3s cubic-bezier(.3,1.7,.5,1);transition:all .5s cubic-bezier(.6,-.2,.7,.5);color:var(--ink)}.pc img{width:100%;display:block;border-radius:4px;margin-bottom:8px}.pc.out{left:92%;top:8%;transform:translate(-50%,-50%) rotate(14deg) scale(.08);opacity:.4}
+/* écran titre */
+#title{inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(26px + var(--st)) calc(34px + var(--sr)) calc(26px + var(--sb)) calc(34px + var(--sl));gap:12px;overflow:auto;touch-action:pan-y}
+#title .logo{font:italic 400 clamp(3rem,9.4vw,7.2rem)/.82 "Changa One",sans-serif;color:#fff;-webkit-text-stroke:clamp(12px,2vw,24px) var(--ink);paint-order:stroke fill;transform:rotate(-4deg);transform-origin:0 0;padding:.12em .1em 0;margin:0}
+#title .logo span{display:block;color:var(--honey);padding-left:.9em}
+#title .sel{pointer-events:auto;align-self:flex-start;width:min(430px,100%);display:grid;gap:12px}
+.lab{color:#fff;font:italic 400 1.15rem/1 "Changa One",sans-serif;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
+.who{display:flex;gap:7px;flex-wrap:wrap}.who .b{padding:.3em .8em}.who .b[aria-pressed=true]{--bg:var(--honey)}.who .b{--bg:var(--paper)}
+.co{width:44px;height:44px;border-radius:50%;border:4px solid var(--ink);background:var(--k);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)}.co[aria-pressed=true]{box-shadow:0 0 0 4px #fff,0 0 0 8px var(--ink)}.co:focus-visible{outline:4px solid var(--blue);outline-offset:8px}
+#title .bt{display:flex;gap:14px;flex-wrap:wrap}#title .bt .b{font-size:1.45rem;min-height:58px}
+#load{inset:0;background:var(--ink);display:grid;place-items:end start;pointer-events:auto;transition:opacity .5s;overflow:hidden}#load.out{opacity:0;pointer-events:none}#load img{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;animation:pan 14s linear infinite alternate}@keyframes pan{from{transform:scale(1.02)}to{transform:scale(1.1) translate(-2%,1%)}}
+#load .tx{position:relative;padding:0 calc(40px + var(--sr)) calc(40px + var(--sb)) calc(40px + var(--sl));color:#fff}#load h1{font:italic 400 clamp(2.4rem,7vw,4.8rem)/.95 "Changa One",sans-serif;-webkit-text-stroke:15px var(--ink);paint-order:stroke fill;padding:.1em}#load p{font-size:1.15rem;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;padding-left:.4em}
+#load .pg{width:min(420px,70vw);height:20px;margin-top:16px;border:4px solid var(--ink);background:rgba(27,20,48,.75);border-radius:6px;transform:skewX(-14deg);overflow:hidden}#load .pg i{display:block;height:100%;background:var(--honey);transform-origin:0 0;transform:scaleX(0);transition:transform .3s}
+.calm *{animation-duration:.01s!important}
+.mapw{position:relative;border:4px solid var(--ink);border-radius:12px;overflow:hidden;background:#7ab}.mapw canvas{display:block;width:100%}.mapw span{position:absolute;transform:translate(-50%,-50%);font:700 .8rem/1.05 Nunito;color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;text-align:center;white-space:nowrap}
+@media (max-width:820px),(max-height:520px){:root{--fs:15px}#map{width:92px;height:92px;margin:5px}.nd b{width:74px;height:11px}.nd{height:15px}.nd .ic{width:16px;height:16px}.slot{width:50px;height:50px}.split{grid-template-columns:minmax(0,1fr)}.det{position:static;order:-1}#fish{right:calc(150px + var(--sr))}.tabs .b span{display:none}#toasts{width:min(420px,56vw)}#spd .n{font-size:2.6rem}#spd .f{width:80px}#big{top:14%}}
+@media (max-width:560px){#toasts{top:calc(190px + var(--st));width:86vw}#tr{max-width:52vw}#obj{font-size:.93em}#bl{flex-wrap:wrap;width:172px}.bd{padding:12px}#info .nd b{width:56px}#fish{right:130px;top:44%}#title{padding-left:20px;padding-right:20px}#title .bt .b{font-size:1.2rem;min-height:50px}}
+@media (max-height:430px){#title .sel{width:100%}#title .logo{font-size:2.9rem}#hud{inset:calc(6px + var(--st)) calc(10px + var(--sr)) calc(6px + var(--sb)) calc(10px + var(--sl))}#jump{width:66px;height:66px}}
