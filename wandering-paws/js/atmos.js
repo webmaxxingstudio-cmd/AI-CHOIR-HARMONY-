@@ -7,7 +7,7 @@ const KEYS = [[0, 0x16205A, 0x3A4C9A, 0x9FB4FF], [5, 0x1c2a72, 0x5a62ae, 0x9FB4F
 const A = new T.Color(), B = new T.Color(), set = (v, c) => v.set(c.r, c.g, c.b);
 export class Atmos {
   constructor(scene, sky) {
-    this.sky = sky; this.sun = new T.DirectionalLight(0xffffff, 1); this.sun.castShadow = true; const s = this.sun.shadow; s.bias = -.0006; s.normalBias = .35; s.radius = 1; s.camera.near = 20; s.camera.far = 420; scene.add(this.sun, this.sun.target); this.span = 74; this.setShadow(2048, 74); this.sunDir = new T.Vector3(0, 1, 0);
+    this.sky = sky; this.sun = new T.DirectionalLight(0xffffff, 1); this.sun.castShadow = true; const s = this.sun.shadow; s.bias = -.0006; s.normalBias = .35; s.radius = 2; s.camera.near = 20; s.camera.far = 420; scene.add(this.sun, this.sun.target); this.span = 74; this.setShadow(2048, 74); this.sunDir = new T.Vector3(0, 1, 0);
     this.w = { wind: .4, cloud: .25, fog: 1, wet: 0, snow: 0, sand: 0, heat: 0, bolt: 0 }; this.dep = 0; this.wet = 0; this.t = 0; this.weather = 'clair'; this.left = 200; this.lastRare = false; this.windA = .6; this.bolt = 9;
   }
   setShadow(size, span) { this.span = span; const s = this.sun.shadow; if (s.mapSize.x !== size) { s.mapSize.set(size, size); s.map?.dispose(); s.map = null; } Object.assign(s.camera, { left: -span, right: span, top: span, bottom: -span }); s.camera.updateProjectionMatrix(); }
@@ -27,10 +27,11 @@ export class Atmos {
     U.uNight.value = night; U.uCloud.value = w.cloud; U.uHeat.value = w.heat * dayK; U.uWet.value = this.wet; const dc = w.sand > .1 || def.id === 'desert' ? 0xf0c078 : 0xf4f9ff; A.setHex(dc); U.uDep.value.set(A.r, A.g, A.b, def.id === 'neige' ? Math.max(.30, this.dep * .8) : this.dep * .6);
     U.uFogC.value.copy(U.uHor.value).lerp(U.uTop.value, .18); const pre = smooth(5.6, 6.8, hour) * (1 - smooth(7.4, 9, hour)); U.uFogD.value = .00118 * (w.fog + pre * .8) * (o.fogK || 1); const gust = .75 + .25 * Math.sin(this.t * .31) * Math.sin(this.t * .13 + 1); this.windA += dt * .01 * Math.sin(this.t * .05); U.uWind.value.set(Math.cos(this.windA), Math.sin(this.windA), w.wind * gust); U.uTime.value = this.t % 3600;
     U.uIndoor.value = o.indoor ? 1 : 0; if (o.indoor) { U.uLight.value.set(lerp(.84, .97, dayK), lerp(.70, .90, dayK), lerp(.62, .80, dayK)); U.uShade.value.set(lerp(.40, .62, dayK), lerp(.32, .50, dayK), lerp(.52, .74, dayK)); U.uFogD.value = 0; U.uWet.value = 0; U.uHeat.value = 0; U.uDep.value.w = 0; }
-    mats.cloud.uniforms.uGlow.value = .42 * dayK;
+
     const su = this.sky.material.uniforms; su.uAur.value = def.id === 'neige' ? night * (1 - cloudy) : 0; su.uRidge.value = { prairies: 0, desert: 1, neige: 2, tropiques: 3 }[def.id]; A.setHex(def.pal.rock2); su.uRk.value.set(A.r, A.g, A.b);
     // la carte d'ombre se cale sur ses propres pixels
     const tx = this.span * 2 / this.sun.shadow.mapSize.x, up = new T.Vector3(0, 1, 0), z = D.clone(), x = up.clone().cross(z).normalize(), y = z.clone().cross(x), f = focus; const px = Math.round(f.dot(x) / tx) * tx, py = Math.round(f.dot(y) / tx) * tx, pz = f.dot(z); this.sun.target.position.copy(x).multiplyScalar(px).addScaledVector(y, py).addScaledVector(z, pz); this.sun.position.copy(this.sun.target.position).addScaledVector(z, 200); this.sun.target.updateMatrixWorld();
+    { const s = this.sun.shadow; s.autoUpdate = !this.half; if (this.half && (this.tick = !this.tick)) s.needsUpdate = true; } // ombres une image sur deux aux réglages légers
     this.flash = 0; if (w.bolt > .5) { this.bolt -= dt; if (this.bolt < 0) { this.bolt = 7 + Math.random() * 14; this.flash = 1; } } return this;
   }
 }
