@@ -253,7 +253,7 @@ export function toon(o = {}) {
   }]);
   for (const k in G) u[k] = G[k];
   const d = {}; const f = (k, n) => { if (o[k]) d[n] = 1; };
-  f('fish', 'FISH'); f('vwave', 'VWAVE'); if (o.pattes) d.PATTES = o.pattes; f('inst', 'INSTFISH'); f('instCol', 'INSTCOL'); f('sway', 'SWAY'); f('eyes', 'EYES'); f('eyes', 'HASUV'); f('det', 'DETAIL'); f('terrain', 'TERRAIN'); f('outline', 'OUTLINE'); f('scarf', 'SCARF'); f('foliage', 'FOLIAGE'); f('deriv', 'DERIV'); if ((o.det || o.sway) && !o.fish && !o.terrain && !o.scarf) d.VOIR = 1;
+  f('fish', 'FISH'); f('vwave', 'VWAVE'); if (o.pattes) d.PATTES = o.pattes; f('inst', 'INSTFISH'); f('instCol', 'INSTCOL'); f('sway', 'SWAY'); f('eyes', 'EYES'); f('eyes', 'HASUV'); f('det', 'DETAIL'); f('terrain', 'TERRAIN'); f('outline', 'OUTLINE'); f('scarf', 'SCARF'); f('foliage', 'FOLIAGE'); f('deriv', 'DERIV'); if ((o.det || o.sway || o.voir) && !o.fish && !o.terrain && !o.scarf) d.VOIR = 1;
   const m = new THREE.ShaderMaterial({ uniforms: u, defines: d, vertexShader: VERT, fragmentShader: FRAG, lights: true, side: o.outline ? THREE.BackSide : (o.double ? THREE.DoubleSide : THREE.FrontSide), transparent: !!o.transparent });
   m.toonOpts = o; return m;
 }
