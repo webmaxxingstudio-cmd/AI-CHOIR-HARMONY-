@@ -21,10 +21,11 @@ export class Post {
   float hpx=1./px.y;float r=clamp(hpx/1080.*mix(2.5,1.05,smoothstep(12.,150.,D)),.75,3.4);
   float e=0.;
   #if INK
-  vec3 n0=no(I0.xy);float wmax=I0.a,znear=z0,lap=0.,nd=0.,idd=0.;
+  vec3 n0=no(I0.xy);float wmax=I0.a,znear=z0,l1=0.,l2=0.,d1=0.,d2=0.,ic1=0.,hole=0.; // il faut deux indices concordants : un pixel isolé n'est pas un trait
   for(int i=0;i<4;i++){float a=float(i)*.7854+.2;vec2 q=vec2(cos(a),sin(a))*r*px;float za=nz(u+q,q,z0),zb=nz(u-q,-q,z0);vec4 A=texture(tI,u+q),B=texture(tI,u-q);
-   lap=max(lap,abs(za+zb-2.*z0)/max(max(za,zb),z0));if(za>znear*1.02){znear=za;wmax=A.a;}if(zb>znear*1.02){znear=zb;wmax=B.a;}
-   if(A.a>.05&&I0.a>.05){nd=max(nd,1.-dot(n0,no(A.xy)));idd=max(idd,step(.018,abs(A.b-I0.b)));}if(B.a>.05&&I0.a>.05){nd=max(nd,1.-dot(n0,no(B.xy)));idd=max(idd,step(.018,abs(B.b-I0.b)));}}
+   float sl=(za+zb-2.*z0)/max(max(za,zb),z0),l=abs(sl);hole+=step(.035,sl)*step(abs(za-zb),.02*z0);if(l>l1){l2=l1;l1=l;}else l2=max(l2,l);if(za>znear*1.02){znear=za;wmax=A.a;}if(zb>znear*1.02){znear=zb;wmax=B.a;}
+   if(A.a>.05&&I0.a>.05){float d=1.-dot(n0,no(A.xy));if(d>d1){d2=d1;d1=d;}else d2=max(d2,d);ic1+=step(.018,abs(A.b-I0.b));}if(B.a>.05&&I0.a>.05){float d=1.-dot(n0,no(B.xy));if(d>d1){d2=d1;d1=d;}else d2=max(d2,d);ic1+=step(.018,abs(B.b-I0.b));}}
+  float lap=l2*step(hole,3.5),nd=d2,idd=step(1.5,ic1)*step(ic1,7.5);
   float far=1./znear;e=max(smoothstep(.035,.09,lap),max(smoothstep(.42,.75,nd)*.55,idd*mix(.95,.0,smoothstep(70.,240.,far))));e*=wmax*mix(1.,.30,smoothstep(120.,650.,far))*uInkK;
   #endif
   #if AO

@@ -55,8 +55,8 @@ button{cursor:pointer;pointer-events:auto;touch-action:manipulation}
 .slot::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(255,253,246,.93);border:3.5px solid var(--ink);border-radius:9px;transform:skewX(-5deg);box-shadow:0 4px 0 var(--ink)}
 .slot.on::before{background:var(--honey)}.slot:focus-visible::before{outline:4px solid var(--blue);outline-offset:2px}.slot:active{transform:translateY(3px)}
 .slot .it{width:100%;height:100%;display:block;padding:3px;object-fit:contain}
-.slot span{position:absolute;right:3px;bottom:0;font:italic 400 1.05em/1.1 "Changa One",sans-serif;color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill}
-.slot kbd{position:absolute;left:5px;top:3px;font:700 .72rem/1 Nunito;color:var(--soft)}
+.slot span{position:absolute;right:7px;bottom:5px;font:italic 400 1.05em/1.1 "Changa One",sans-serif;color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill}
+.slot kbd{position:absolute;left:9px;top:6px;font:700 .72rem/1 Nunito;color:var(--soft)}
 #spd{left:50%;bottom:4px;transform:translateX(-50%);display:flex;align-items:flex-end;gap:14px;color:#fff}
 #spd .n{font:italic 400 3.6rem/.85 "Changa One",sans-serif;-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;font-variant-numeric:tabular-nums;min-width:2.1ch;text-align:right}
 #spd small{font:italic 400 1.15rem/1 "Changa One",sans-serif;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}
@@ -71,7 +71,7 @@ button{cursor:pointer;pointer-events:auto;touch-action:manipulation}
 .got{display:flex;align-items:center;gap:6px;color:#fff;font:italic 400 1.35rem/1 "Changa One",sans-serif;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;animation:pop .3s cubic-bezier(.3,1.7,.5,1);transition:opacity .3s}.got.out{opacity:0}.got .it{width:52px;height:52px}
 #joy{width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:5px solid rgba(27,20,48,.55);background:rgba(255,253,246,.22)}#joy i{position:absolute;left:35px;top:35px;width:54px;height:54px;border-radius:50%;background:var(--paper);border:4px solid var(--ink)}
 /* panneaux */
-.veil{inset:0;background:rgba(27,20,48,.5);pointer-events:auto;display:grid;place-items:center;padding:calc(14px + var(--st)) calc(14px + var(--sr)) calc(14px + var(--sb)) calc(14px + var(--sl));animation:fade .15s}@keyframes fade{from{opacity:0}}
+.veil{inset:0;background:rgba(27,20,48,.5);pointer-events:auto;display:flex;align-items:center;justify-content:center;padding:calc(14px + var(--st)) calc(14px + var(--sr)) calc(14px + var(--sb)) calc(14px + var(--sl));animation:fade .15s}@keyframes fade{from{opacity:0}}
 .pn{position:relative;width:min(1000px,100%);height:min(660px,100%);display:flex;flex-direction:column;background:var(--paper);border:5px solid var(--ink);border-radius:16px;box-shadow:0 10px 0 var(--ink);animation:pn .28s cubic-bezier(.3,1.5,.5,1)}@keyframes pn{from{transform:translateY(30px) scale(.94);opacity:0}}
 .pn.sm{width:min(620px,100%);height:auto;max-height:100%}
 .hd{display:flex;align-items:center;gap:8px;background:var(--ink);padding:8px 10px;border-radius:9px 9px 0 0;flex:none}
@@ -89,7 +89,7 @@ button{cursor:pointer;pointer-events:auto;touch-action:manipulation}
 .card{position:relative;border:4px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--ink);color:#fff;text-align:left;padding:0;display:flex;flex-direction:column;box-shadow:0 5px 0 var(--ink)}.card:active{transform:translateY(3px)}.card:focus-visible{outline:4px solid var(--blue);outline-offset:3px}.card img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}.card div{padding:10px 14px 12px}.card b{font:italic 400 1.3rem/1.1 "Changa One",sans-serif;display:block}.card.on{background:var(--turq)}.card small{font-size:.92em}
 .ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}.ph figure{background:#fff;border:3px solid var(--ink);border-radius:6px;padding:6px 6px 8px}.ph img{width:100%;display:block;border-radius:3px}.ph figcaption{font-size:.88em;padding:6px 3px 0;line-height:1.2}
 .sp{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:3px 18px}.sp div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:2px solid var(--cream)}.sp .no{color:var(--soft)}
-.fld{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:2.5px solid var(--cream);flex-wrap:wrap}.fld label,.fld>span{color:var(--ink);flex:1;min-width:150px}.seg{display:flex;gap:7px;flex-wrap:wrap}.seg .b{--bg:var(--cream)}.seg .b[aria-pressed=true]{--bg:var(--turq);color:#fff}
+.fld{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:2.5px solid var(--cream);flex-wrap:wrap}.fld label,.fld>span{color:var(--ink);flex:1;min-width:150px}.seg{display:flex;gap:7px;flex-wrap:wrap}.seg .b[aria-pressed=false]{--bg:var(--cream)}.seg .b[aria-pressed=true]{--bg:var(--turq);color:#fff}
 input[type=range]{width:190px;height:34px;accent-color:var(--turq);pointer-events:auto;touch-action:pan-x}
 input[type=text]{pointer-events:auto;user-select:text;-webkit-user-select:text;font-size:max(16px,1.05em);padding:.5em .8em;border:3.5px solid var(--ink);border-radius:9px;background:#fff;color:var(--ink);width:100%}input[type=text]:focus-visible{outline:4px solid var(--blue)}
 .hearts{color:var(--red);display:inline-flex;gap:2px}.hearts .ic{width:17px;height:17px}.hearts .off{color:#D9CFBF}
@@ -100,6 +100,7 @@ input[type=text]{pointer-events:auto;user-select:text;-webkit-user-select:text;f
 #dlg .go{position:absolute;right:20px;bottom:14px;color:var(--turq);animation:go .5s infinite alternate}#dlg .go .ic{transform:rotate(180deg)}@keyframes go{to{transform:translateY(5px)}}
 #dlg .op{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 /* titres */
+#big.sm{top:auto;bottom:21%}#big.sm h1{font-size:clamp(1.8rem,4.2vw,3.1rem);-webkit-text-stroke-width:11px}#big.sm small{font-size:1.1rem;padding:.2em .8em .25em}
 #big{left:0;right:0;top:20%;text-align:center;color:#fff;animation:big .5s cubic-bezier(.2,1.6,.4,1);transition:opacity .5s}@keyframes big{from{transform:scale(1.6) rotate(-3deg);opacity:0}}#big.out{opacity:0}
 #big small{display:inline-block;background:var(--honey);color:var(--ink);border:4px solid var(--ink);padding:.25em 1em .3em;border-radius:8px;transform:skewX(var(--sk));font:italic 400 1.4rem/1.1 "Changa One",sans-serif}
 #big h1{font:italic 400 clamp(2.4rem,7vw,5.4rem)/1 "Changa One",sans-serif;-webkit-text-stroke:16px var(--ink);paint-order:stroke fill;padding:.18em .3em;text-wrap:balance}#big p{font-size:1.2rem;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}

@@ -66,7 +66,7 @@ export function bodyGeometry(o) {
       k.ball(.50, fur, .60 * s, 3.56, -.34, { sx: 1.0, sy: .84, sz: 1.0, n: 14, ...F, id: 40 });
       k.ball(.335, 0x3a2440, EX * s, EY, -.80, { sx: .93, sy: 1.20, sz: .42, n: 18, id: 50, rz: .05 * s }); k.ball(.320, 0xffffff, EX * s, EY - .005, -.825, { sx: .92, sy: 1.18, sz: .46, n: 18, shade: .02, id: 50, rz: .05 * s });
       k.ball(.215, 0xff7f8e, .80 * s, 3.43, -.70, { sx: 1.1, sy: .66, sz: .46, id: 40, ...F, shade: 0 });
-      if (o.species !== 'lapin') k.cap(.035, [(EX + .27) * s, EY + .22, -.90], [(EX + .40) * s, EY + .31, -.80], 0x3a2440, { r2: .02, n: 5, id: 50 }); // cil
+      if (o.species !== 'lapin') k.cap(.030, [(EX + .27) * s, EY + .10, -.88], [(EX + .37) * s, EY + .08, -.80], 0x3a2440, { r2: .02, n: 5, id: 50 }); // cil
     }
     const muz = (w, h, d, y = 3.50, z = -.92) => k.ball(1, f2, 0, y, z, { sx: w, sy: h, sz: d, n: 16, ...F, id: 40 }), nose = (r, y, z, w = 1.3) => { k.ball(r, S.nose, 0, y, z, { sx: w, sy: .85, sz: .8, n: 10, mat: 'gloss' }); k.ball(r * .28, 0xffffff, -r * .35, y + r * .4, z - r * .62, { n: 5, id: 51, mat: 'glow' }); };
     // petit sourire en « w »
@@ -213,7 +213,7 @@ export class Character {
     const ex = clamp(this.gx * .5 + (ty - this.headY) * .10, -.055, .055), ey = clamp(this.gy * .5 + (tx - this.headX) * .08, -.045, .045); for (const L of ['R', 'L']) { const e = b[B['eye' + L]], r = this.rest[B['eye' + L]]; e.position.x = damp(e.position.x, r.x - ex, 30, dt); e.position.y = damp(e.position.y, r.y + ey, 30, dt); }
     this.blink -= dt; if (this.blink < 0) { this.blinkT = .16; this.blink = Math.random() < .2 ? .25 : 2 + Math.random() * 4; } this.blinkT = Math.max(0, this.blinkT - dt);
     const joy = this.g && ['joy', 'heart', 'show', 'pet'].includes(this.g.name), lid = asleep ? 1 : this.blinkT > 0 ? sn(this.blinkT / .16 * Math.PI) : joy ? .38 : .02 + Math.max(0, -this.mood) * .15; for (const L of ['R', 'L']) { const q = b[B['lid' + L]].scale; if (lid < .12) q.setScalar(.01); else q.set(1, lid, 1); }
-    const br = (this.g?.name === 'oh' ? .16 : 0) + this.mood * .05 + (this.talk > 0 ? sn(this.t * 6) * .025 : 0); b[B.browR].position.y = this.rest[B.browR].y + br; b[B.browL].position.y = this.rest[B.browL].y + br; b[B.browR].rotation.z = -.12 + this.mood * .15; b[B.browL].rotation.z = .12 - this.mood * .15;
+    const br = (this.g?.name === 'oh' ? .16 : 0) + this.mood * .05 + (this.talk > 0 ? sn(this.t * 6) * .025 : 0); b[B.browR].position.y = this.rest[B.browR].y + br; b[B.browL].position.y = this.rest[B.browL].y + br; b[B.browR].rotation.z = -.22 + this.mood * .15; b[B.browL].rotation.z = .22 - this.mood * .15;
     this.talk = Math.max(0, this.talk - dt); const eating = this.g?.name === 'eat'; const mo = this.talk > 0 ? .5 + .6 * Math.abs(sn(this.t * 17 + sn(this.t * 5) * 2)) : eating ? .4 + .6 * Math.abs(sn(this.t * 20)) : joy ? 1.2 : this.g?.name === 'oh' ? 1.4 : .02; { const m = b[B.mouth], v = damp(m.scale.y, mo, 25, dt); m.scale.set(clamp(v * 2.2, .02, 1), v, clamp(v * 3, .02, 1)); }
     // ressorts : oreilles, queue, écharpe, sacoche, pans du manteau
     const gp = this.group.position, vx = (gp.x - this.last.x) / Math.max(dt, .001), vy = (gp.y - this.last.y) / Math.max(dt, .001), vz = (gp.z - this.last.z) / Math.max(dt, .001); this.last.copy(gp); const far = Math.abs(vx) + Math.abs(vz) > 200; const ry = this.group.rotation.y, cy = cs(ry), sy = sn(ry); const lx = far ? 0 : vx * cy - vz * sy, lz = far ? 0 : vx * sy + vz * cy, ly = far ? 0 : clamp(vy, -30, 30), bob = a[N * 3 + 1];

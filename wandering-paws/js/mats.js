@@ -16,7 +16,7 @@ vec2 h22(vec2 p){float n=h21(p);return vec2(n,h21(p+n+7.13));}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){return vn(p)*.5+vn(p*2.03+7.1)*.28+vn(p*4.1+3.3)*.14+vn(p*8.3+1.7)*.08;}
 float gust(vec2 p){return vn(p*.035-uTime*uWind.xy*.55*(.5+uWind.z))*uWind.z;}
-vec2 oct(vec3 n){n/=abs(n.x)+abs(n.y)+abs(n.z);vec2 e=n.z>=0.?n.xy:(1.-abs(n.yx))*vec2(n.x>=0.?1.:-1.,n.y>=0.?1.:-1.);return e*.5+.5;}
+vec2 oct(vec3 n){n=mat3(viewMatrix)*n;n.z=abs(n.z)+.02;n/=abs(n.x)+abs(n.y)+abs(n.z);vec2 e=n.z>=0.?n.xy:(1.-abs(n.yx))*vec2(n.x>=0.?1.:-1.,n.y>=0.?1.:-1.);return e*.5+.5;}
 float cloudShade(vec3 p){vec2 q=(p.xz-uSun.xz/max(.2,uSun.y)*p.y)*.0042+uTime*uWind.xy*.012;return 1.-smoothstep(.62-uCloud*.28,.68-uCloud*.28,fb(q))*.8*(1.-uIndoor);}
 vec3 fogged(vec3 c,vec3 wp,float k){float d=length(wp-cameraPosition)*uFogD*k;float f=1.-exp(-pow(d,1.45));float g=smoothstep(26.,-4.,wp.y)*smoothstep(60.,420.,length(wp-cameraPosition))*.35*min(1.,uFogD*600.);
  vec3 dir=normalize(wp-cameraPosition);float s=pow(max(0.,dot(dir,uSun)),6.);return mix(c,uFogC+uSunCol*s*.22,clamp(f+g,0.,1.)*(1.-uIndoor));}
