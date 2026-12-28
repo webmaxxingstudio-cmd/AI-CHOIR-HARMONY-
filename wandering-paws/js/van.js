@@ -5,7 +5,7 @@ import { Kit } from './kit.js';
 import { mats, U } from './mats.js';
 import { clamp, damp, lerp, TAU, wrapPi } from './util.js';
 const W = [[3.9, -5.8], [-3.9, -5.8], [3.9, 5.6], [-3.9, 5.6]];
-const GRIP = { route: 30, bois: 26, terre: 16, herbe: 13, sable: 5.5, neige: 1.35, verglas: 9 };
+const GRIP = { route: 30, bois: 26, terre: 16, herbe: 13, sable: 5.5, neige: 3.6, verglas: 14 };
 export class Van {
   constructor(G) { this.G = G; this.g = new T.Group(); this.body = new T.Group(); this.g.add(this.body); this.g.rotation.order = 'YXZ'; G.scene.add(this.g); this.pos = this.g.position; this.yaw = 0; this.v = 0; this.l = 0; this.c = [0, 0, 0, 0]; this.cv = [0, 0, 0, 0]; this.steer = 0; this.thr = 0; this.spin = 0; this.driving = false; this.jam = 0; this.hop = null; this.col = null; this.dirt = 0; this.lights = false; this.view = 0; this.meshes = []; this.build(); this.cockpit(); }
   build() { const s = this.G.s; for (const m of this.meshes) { m.removeFromParent(); m.geometry.dispose(); } this.meshes = []; const [a, b] = vanKits(s.paint, s.up); const m = this.shell = new T.Mesh(a.build(), mats.van); m.castShadow = m.receiveShadow = true; this.body.add(m); this.meshes.push(m); const wg = b.build(); this.wheels = W.map(([x, z]) => { const h = new T.Group(), w = new T.Mesh(wg, mats.van); w.castShadow = true; h.add(w); h.position.set(x, 1.58, z); this.g.add(h); this.meshes.push(w); h.wheel = w; return h; }); }

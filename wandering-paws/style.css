@@ -100,7 +100,7 @@ input[type=text]{pointer-events:auto;user-select:text;-webkit-user-select:text;f
 #dlg .go{position:absolute;right:20px;bottom:14px;color:var(--turq);animation:go .5s infinite alternate}#dlg .go .ic{transform:rotate(180deg)}@keyframes go{to{transform:translateY(5px)}}
 #dlg .op{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 /* titres */
-#big.sm{top:auto;bottom:21%}#big.sm h1{font-size:clamp(1.8rem,4.2vw,3.1rem);-webkit-text-stroke-width:11px}#big.sm small{font-size:1.1rem;padding:.2em .8em .25em}
+#big.sm{top:13%;bottom:auto}#big.sm h1{font-size:clamp(1.8rem,4.2vw,3.1rem);-webkit-text-stroke-width:11px}#big.sm small{font-size:1.1rem;padding:.2em .8em .25em}
 #big{left:0;right:0;top:20%;text-align:center;color:#fff;animation:big .5s cubic-bezier(.2,1.6,.4,1);transition:opacity .5s}@keyframes big{from{transform:scale(1.6) rotate(-3deg);opacity:0}}#big.out{opacity:0}
 #big small{display:inline-block;background:var(--honey);color:var(--ink);border:4px solid var(--ink);padding:.25em 1em .3em;border-radius:8px;transform:skewX(var(--sk));font:italic 400 1.4rem/1.1 "Changa One",sans-serif}
 #big h1{font:italic 400 clamp(2.4rem,7vw,5.4rem)/1 "Changa One",sans-serif;-webkit-text-stroke:16px var(--ink);paint-order:stroke fill;padding:.18em .3em;text-wrap:balance}#big p{font-size:1.2rem;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
@@ -114,6 +114,7 @@ input[type=text]{pointer-events:auto;user-select:text;-webkit-user-select:text;f
 /* écran titre */
 #title{inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(26px + var(--st)) calc(34px + var(--sr)) calc(26px + var(--sb)) calc(34px + var(--sl));gap:12px;overflow:auto;touch-action:pan-y}
 #title .logo{font:italic 400 clamp(3rem,9.4vw,7.2rem)/.82 "Changa One",sans-serif;color:#fff;-webkit-text-stroke:clamp(12px,2vw,24px) var(--ink);paint-order:stroke fill;transform:rotate(-4deg);transform-origin:0 0;padding:.12em .1em 0;margin:0}
+#title .shr{position:absolute;top:calc(16px + var(--st));right:calc(20px + var(--sr));pointer-events:auto;--claude-color:#fff;--claude-background:var(--ink);--claude-radius:8px}
 #title .logo span{display:block;color:var(--honey);padding-left:.9em}
 #title .sel{pointer-events:auto;align-self:flex-start;width:min(430px,100%);display:grid;gap:12px}
 .lab{color:#fff;font:italic 400 1.15rem/1 "Changa One",sans-serif;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
@@ -126,5 +127,6 @@ input[type=text]{pointer-events:auto;user-select:text;-webkit-user-select:text;f
 .calm *{animation-duration:.01s!important}
 .mapw{position:relative;border:4px solid var(--ink);border-radius:12px;overflow:hidden;background:#7ab}.mapw canvas{display:block;width:100%}.mapw span{position:absolute;transform:translate(-50%,-50%);font:700 .8rem/1.05 Nunito;color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;text-align:center;white-space:nowrap}
 @media (max-width:820px),(max-height:520px){:root{--fs:15px}#map{width:92px;height:92px;margin:5px}.nd b{width:74px;height:11px}.nd{height:15px}.nd .ic{width:16px;height:16px}.slot{width:50px;height:50px}.split{grid-template-columns:minmax(0,1fr)}.det{position:static;order:-1}#fish{right:calc(150px + var(--sr))}.tabs .b span{display:none}#toasts{width:min(420px,56vw)}#spd .n{font-size:2.6rem}#spd .f{width:80px}#big{top:14%}}
+@media (min-width:700px) and (max-height:520px){.split{grid-template-columns:minmax(0,1fr) 210px}.det{order:0}.det .it{width:72px;height:72px}#toasts{width:38vw;left:54%;font-size:.9em}}
 @media (max-width:560px){#toasts{top:calc(190px + var(--st));width:86vw}#tr{max-width:52vw}#obj{font-size:.93em}#bl{flex-wrap:wrap;width:172px}.bd{padding:12px}#info .nd b{width:56px}#fish{right:130px;top:44%}#title{padding-left:20px;padding-right:20px}#title .bt .b{font-size:1.2rem;min-height:50px}}
 @media (max-height:430px){#title .sel{width:100%}#title .logo{font-size:2.9rem}#hud{inset:calc(6px + var(--st)) calc(10px + var(--sr)) calc(6px + var(--sb)) calc(10px + var(--sl))}#jump{width:66px;height:66px}}
