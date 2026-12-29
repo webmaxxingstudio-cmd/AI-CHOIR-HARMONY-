@@ -12,9 +12,9 @@ La petite application des couples à distance : messages, photos, distance, retr
 - **Vos personnages** : deux looks déjà prêts, ou à composer soi-même dans le profil.
 - **Nous** : dates, album, lettres à ouvrir un jour précis, liste d'envies, réglages.
 
-## La lancer
+## La lancer chez soi
 
-Il faut [Node.js](https://nodejs.org) 22.13 ou plus récent.
+Pour l'essayer sur ton ordinateur. Il faut [Node.js](https://nodejs.org) 22.13 ou plus récent.
 
 ```sh
 cd a-deux-pas
@@ -24,7 +24,21 @@ npm start
 
 Ouvre `http://localhost:3000`, choisis « Créer notre espace », puis envoie le lien d'invitation à ta moitié. Pour qu'il marche depuis un autre appareil, le serveur doit être en ligne (voir ci-dessous).
 
-## La mettre en ligne pour vous deux
+## La mettre en ligne pour vous deux, sans Claude
+
+Un seul de vous deux s'en occupe, une seule fois. L'autre ouvre simplement le lien d'invitation : aucun compte à créer.
+
+### Le plus simple : Cloudflare (offre gratuite)
+
+[![Mettre en ligne sur Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/webmaxxingstudio-cmd/AI-CHOIR-HARMONY-/tree/main/a-deux-pas)
+
+1. Touche le bouton, crée un compte Cloudflare et relie ton compte GitHub.
+2. Laisse les réglages proposés et lance la mise en ligne.
+3. Ouvre l'adresse obtenue (elle finit par `workers.dev`), choisis « Créer notre espace », puis envoie le lien d'invitation.
+
+L'offre gratuite donne 5 Go de stockage (l'application en utilise 4 au plus pour les photos et vocaux) et bien plus d'échanges par jour qu'un couple n'en fait. Si une limite est atteinte, ça se met en pause jusqu'au lendemain. Réglages : `wrangler.jsonc`. À la main : `npm install`, `npx wrangler login`, `npm run deploy`. Pour essayer chez soi : `npm run dev`.
+
+### Sur ton propre serveur
 
 Il faut un hébergement qui garde un programme Node allumé, avec un **disque qui persiste** et une adresse en **HTTPS** (sans HTTPS : pas de vocaux, de notifications ni d'installation).
 
@@ -32,6 +46,8 @@ Il faut un hébergement qui garde un programme Node allumé, avec un **disque qu
 - **Avec Render** : « New > Blueprint », choisis ce dépôt et indique `a-deux-pas/render.yaml` comme fichier. Le disque demande une offre payante. Sans disque, tout s'efface à chaque redémarrage.
 
 Une fois l'espace créé, mets `MAX_ROOMS=1` : personne d'autre ne pourra en créer un chez vous.
+
+Réglages de cette version :
 
 | Réglage | Rôle | Par défaut |
 | --- | --- | --- |
@@ -52,6 +68,7 @@ Messages, photos, vocaux, dates et lettres sont chiffrés sur vos appareils avan
 ## Pour bricoler
 
 - `npm test` : règles des jeux, appartement, dates, animal et serveur.
+- `server.js` et `cloudflare/serveur.js` : les deux versions du petit serveur, aux mêmes règles.
 - `public/` : l'application, sans étape de construction (Three.js est fourni dans `public/vendor`).
 - `blender/build.sh` : refabrique les personnages et les décors (modelés par script, nettoyés avec Blender) vers `public/assets/models.js`.
 - `node tools/icones.mjs` : redessine les icônes (demande Playwright).

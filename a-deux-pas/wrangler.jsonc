@@ -1,0 +1,13 @@
+{
+  // Mise en ligne sur Cloudflare (offre gratuite) : voir README.md
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "a-deux-pas",
+  "main": "cloudflare/serveur.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*", "/ws"] },
+  "durable_objects": { "bindings": [{ "name": "NOUS", "class_name": "Nous" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Nous"] }],
+  // MAX_ROOMS : nombre d'espaces acceptés ; STORAGE_MB : place pour les photos et vocaux (l'offre gratuite s'arrête à 5 Go en tout)
+  "vars": { "MAX_ROOMS": "5", "STORAGE_MB": "4000", "PUSH_CONTACT": "mailto:contact@example.com" }
+}

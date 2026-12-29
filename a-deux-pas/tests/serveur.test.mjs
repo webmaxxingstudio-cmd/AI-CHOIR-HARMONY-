@@ -1,13 +1,8 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import http from 'node:http'; import { WebSocket } from 'ws';
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import http from 'node:http'; import { client } from './client.mjs';
 import { createServer } from '../server.js';
 const R = 'a'.repeat(32), R2 = 'b'.repeat(32);
 async function lancer(o = {}) { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'adp-test-')), s = createServer({ dataDir: dir, ...o }); await new Promise((k) => s.listen(0, k)); return { s, dir, u: `http://localhost:${s.address().port}`, fin: async () => { await s.stop(); fs.rmSync(dir, { recursive: true, force: true }); } }; }
-function client(u, hello, opt) {
-  const w = new WebSocket(u.replace('http', 'ws') + '/ws', opt), q = [], att = []; w.on('message', (d) => { const m = JSON.parse(d), i = att.findIndex((a) => a.f(m)); if (i >= 0) att.splice(i, 1)[0].ok(m); else q.push(m); }); w.on('error', () => {});
-  const c = { w, q, dis: (m) => w.send(JSON.stringify(m)), lis: (k) => { const f = (m) => m.k === k, i = q.findIndex(f); return i >= 0 ? Promise.resolve(q.splice(i, 1)[0]) : new Promise((ok, non) => { att.push({ f, ok }); setTimeout(() => non(new Error('rien reçu : ' + k)), 3000).unref(); }); } };
-  w.on('open', () => hello && c.dis({ k: 'hello', ...hello })); return c;
-}
 test('deux personnes, écritures, reprise et suppression', async () => {
   const x = await lancer(); try {
     const n = client(x.u, { room: R, who: 'b' }); await n.lis('none'); n.w.close();

@@ -63,9 +63,11 @@ export class WsStore extends Store {
     const v = d === null ? null : this.unsealJ(d);
     if (d !== null && !v) return;
     if (!this.out.has(c + '/' + i)) this.take(c, i, a, v);     // une modification en attente d'envoi l'emporte
-    v ? idb.put('recs', this.pre + c + '/' + i, { c, i, a, d: v }) : idb.del('recs', this.pre + c + '/' + i);
+    this.garde(c, i, a, v);
   }
-  seen(rev) { if (rev > this.rev) { this.rev = rev; mem.set('rev:' + this.pre, rev); } }
+  garde(c, i, a, d) { const k = this.pre + c + '/' + i, p = d ? idb.put('recs', k, { c, i, a, d }) : idb.del('recs', k); this.ecrit = Promise.all([this.ecrit, p]); return p; }
+  /** « Reçu jusqu'ici » n'est noté qu'une fois tout écrit sur l'appareil : fermer l'appli à l'instant d'un message ne le perd pas. */
+  seen(rev) { if (rev > this.rev) { this.rev = rev; this.ecrit = Promise.resolve(this.ecrit).then(() => { if (!this.gone) mem.set('rev:' + this.pre, rev); }); } }
   receive(m) {
     switch (m.k) {
       case 'none': this.gone = true; this.ws.close(); return this.first?.('none');
@@ -82,12 +84,12 @@ export class WsStore extends Store {
       case 'rec': this.store(m.r); this.seen(m.r[3]); break;
       case 'ack': {
         const o = [...this.out.values()].find((x) => x.n === m.n); if (!o) break;
-        this.out.delete(o.c + '/' + o.i); idb.del('out', this.pre + o.c + '/' + o.i);
-        if (m.err) break;
+        const k = o.c + '/' + o.i, fini = () => { if (!this.out.has(k)) idb.del('out', this.pre + k); };
+        this.out.delete(k);
+        if (m.err) { fini(); break; }
         const r = this.get(o.c, o.i);
         if (r) { r.at = m.at; this.touch(o.c, o.i); }
-        o.d ? idb.put('recs', this.pre + o.c + '/' + o.i, { c: o.c, i: o.i, a: m.at, d: o.d }) : idb.del('recs', this.pre + o.c + '/' + o.i);
-
+        this.garde(o.c, o.i, m.at, o.d).then(fini);
         this.seen(m.rev);
         break;
       }

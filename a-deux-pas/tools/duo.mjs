@@ -4,7 +4,9 @@ import { createServer } from '../server.js';
 const { chromium, devices } = createRequire('/')('playwright');
 export const OUT = process.env.OUT || '/tmp/s';
 export async function duo({ a = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, b = { viewport: { width: +process.env.BW || 1280, height: +process.env.BH || 800 } }, dir } = {}) {
-  dir ||= fs.mkdtempSync(path.join(os.tmpdir(), 'adp-')); const srv = createServer({ dataDir: dir }); await new Promise((ok) => srv.listen(0, ok)); const url = `http://localhost:${srv.address().port}/`;
+  dir ||= fs.mkdtempSync(path.join(os.tmpdir(), 'adp-'));
+  // ADP_URL : contrôler un serveur déjà lancé, par exemple « npm run dev » (version Cloudflare)
+  let url = process.env.ADP_URL, srv = { stop() {} }; if (!url) { srv = createServer({ dataDir: dir }); await new Promise((ok) => srv.listen(0, ok)); url = `http://localhost:${srv.address().port}/`; }
   const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] }), errs = [];
   const open = async (n, o) => { const x = await br.newContext({ locale: 'fr-FR', timezoneId: 'Europe/Paris', serviceWorkers: 'block', ...o }), p = await x.newPage(); p.n = n; p.setDefaultTimeout(20000); p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') { const t = m.text(); if (!/GPU stall|GL Driver|Automatic fallback|registration blocked/.test(t)) errs.push(`${n}: ${t} ${m.location().url || ''}`); } }); p.on('pageerror', (e) => errs.push(`${n}: ${e.stack}`)); return p; };
   const A = await open('A', a), B = await open('B', b); const shot = (p, n) => p.screenshot({ path: `${OUT}/${n}.png` });

@@ -4,10 +4,20 @@
   "private": true,
   "description": "À deux pas : la petite application des couples à distance",
   "type": "module",
-  "engines": { "node": ">=22.13" },
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "start": "node server.js",
-    "test": "node --test --test-force-exit tests/*.test.mjs"
+    "test": "node --test --test-force-exit tests/*.test.mjs",
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev"
   },
-  "dependencies": { "web-push": "^3.6.7", "ws": "^8.18.0" }
+  "dependencies": {
+    "web-push": "^3.6.7",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
 }

@@ -3,3 +3,6 @@ data
 tests
 tools
 blender
+cloudflare
+wrangler.jsonc
+.wrangler
