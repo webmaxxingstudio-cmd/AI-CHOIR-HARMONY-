@@ -1,5 +1,5 @@
 // « Notre appart » : l'appartement de rêve à décorer et à habiter à deux. Tout est gardé et partagé en direct.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import { h, $, $$, ic, esc, toast, sheet, ask, put } from '../ui/dom.js';
 import { sfx, buzz } from '../ui/sfx.js';
 import { uid } from '../store/base.js';
@@ -255,7 +255,7 @@ class Appart {
 
   // ── boutons ──
   interface() {
-    const u = this.ctx.hud; u.classList.add('ap'); u.insertAdjacentHTML('beforeend', `<div class="ap-gauche"><div class="ap-mode actif" role="group" aria-label="Mode"><button data-m="deco">Décorer</button><button data-m="vie">Vivre</button></div><span class="ap-qui"></span></div><div class="ap-pieces actif"></div><div class="ap-cote"><button class="jeton quit" data-tour aria-label="Tourner la vue">${ic('tourne')}</button><button class="jeton quit" data-soir></button><button class="jeton quit" data-idees aria-label="Nos idées">${ic('idee')}</button><button class="jeton quit" data-annule aria-label="Annuler le dernier changement">${ic('retour')}</button></div><div class="ap-bas actif"></div>`);
+    const u = this.ctx.hud; u.classList.add('ap'); this.ctx.room.el.classList.add('avec-ap'); u.insertAdjacentHTML('beforeend', `<div class="ap-gauche"><div class="ap-mode actif" role="group" aria-label="Mode"><button data-m="deco">Décorer</button><button data-m="vie">Vivre</button></div><span class="ap-qui"></span></div><div class="ap-pieces actif"></div><div class="ap-cote"><button class="jeton quit" data-tour aria-label="Tourner la vue">${ic('tourne')}</button><button class="jeton quit" data-soir></button><button class="jeton quit" data-idees aria-label="Nos idées">${ic('idee')}</button><button class="jeton quit" data-annule aria-label="Annuler le dernier changement">${ic('retour')}</button></div><div class="ap-bas actif"></div>`);
     u.addEventListener('click', this.clic = (e) => this.cliquer(e)); this.barre(); this.panneau(); this.nommer(); const c = this.ctx.host, D = new Map(); let depart = null, ecart = 0, tir = false, long = false;
     const inside = (e) => [e.clientX, e.clientY];
     c.addEventListener('pointerdown', (e) => { try { c.setPointerCapture(e.pointerId); } catch {} D.set(e.pointerId, inside(e)); this.yawTo = null; if (D.size === 2) { if (this.tire) this.lacher(); tir = false; depart = null; const [a, b] = [...D.values()]; ecart = Math.hypot(a[0] - b[0], a[1] - b[1]); return; } if (D.size > 2) return; depart = { x: e.clientX, y: e.clientY, bouge: false, pan: e.button === 2 }; tir = false; if (this.mode === 'deco' && !depart.pan) { const id = this.toucher(e); depart.id = id; tir = !!id && (id === this.sel || e.pointerType === 'mouse'); } });
@@ -273,7 +273,7 @@ class Appart {
   }
   dire() { const e = $('[data-dire]', this.ctx.hud); if (e) { e.textContent = this.raison || this.conseil || ''; e.classList.toggle('non', !!this.raison); } }
   panneau() {
-    const b = $('.ap-bas', this.ctx.hud); if (!b) return; this.barre(); const i = this.sel && this.items.get(this.sel); b.dataset.vue = this.mode === 'vie' ? 'vie' : i ? 'outils' : 'catalogue'; let html;
+    const b = $('.ap-bas', this.ctx.hud); if (!b) return; this.barre(); const i = this.sel && this.items.get(this.sel); b.dataset.vue = this.mode === 'vie' ? 'vie' : i ? 'outils' : 'catalogue'; this.ctx.hud.classList.toggle('ap-panneau', this.mode !== 'vie'); let html;
     if (this.mode === 'vie') html = `<div class="ap-gestes">${GESTES.map(([k, n, c]) => `<button data-geste="${k}">${ic(c)}<span>${n}</span></button>`).join('')}</div>`;
     else if (i) { const d = M[i.k], c = i.c || d.c, A = this.objs.get(this.sel)?.g.corps; this.conseil = d.l === 'm' ? 'Glisse-le le long des murs' : d.l === 'p' ? 'Glisse-le sur un meuble ou par terre' : 'Glisse-le où tu veux'; html = `<div class="ap-tete"><b class="t">${esc(d.n)}</b><span class="sm" data-dire>${this.conseil}</span></div><div class="ap-outils"><button data-o="tourner">${ic('tourne')}<span>${d.l === 'm' ? 'Autre mur' : 'Tourner'}</span></button>${d.ph ? `<button data-o="photo">${ic('photo')}<span>Photo</span></button>` : ''}<button data-o="double">${ic('copie')}<span>Doubler</span></button><button data-o="ranger">${ic('poub')}<span>Ranger</span></button><button data-o="ok" class="ok">${ic('ok')}<span>C’est bon</span></button></div>${A ? `<div class="ap-teintes" role="group" aria-label="Couleur">${TEINTES.map((t) => `<button data-t="${t}" style="--c:${t}" aria-label="Couleur ${t}" aria-pressed="${t === c}"></button>`).join('')}</div>` : ''}`; }
     else {
@@ -311,7 +311,7 @@ class Appart {
     else { const d = s.get('appart', 'p-' + this.me)?.t || 0, L = [...this.items.values()].filter((i) => i.by === this.ot && i.t > d); if (d && L.length) { toast(`${this.ctx.name(this.ot)} a ajouté ${L.length > 1 ? L.length + ' choses' : `« ${M[L[0].k].n} »`} en ton absence.`); setTimeout(() => { if (!this.fini) for (const i of L.slice(0, 8)) { const o = this.objs.get(i.id); if (o?.to) this.etoiles.emit(W3(o.to[0], o.to[1] + .7, o.to[2]), 5, { size: .2, life: 2 }); } }, 1200); } }
   }
   retenir() { const g = this.gens[this.me], r = (v) => Math.round(v * 100) / 100; if (this.s.get('appart', 'maison')) this.s.put('appart', 'p-' + this.me, { x: r(g.pos.x), y: r(g.siege ? g.pos.y : 0), z: r(g.pos.z), a: r(g.a), po: g.siege ? g.pose : 'repos', lit: g.lit, t: this.s.now() }); }
-  dispose() { this.fini = true; stage.renderer.shadowMap.autoUpdate = true; this.retenir(); this.off?.(); this.off2?.(); removeEventListener('keydown', this.touche); document.removeEventListener('visibilitychange', this.cache); this.ctx.hud.removeEventListener('click', this.clic); this.ctx.hud.classList.remove('ap'); this.ctx.room.el.classList.remove('ap-soir'); clearTimeout(this.rv); this.camera.clearViewOffset(); for (const g of Object.values(this.gens)) g.c.dispose(); this.pet?.p.dispose(); disposeTree(this.scene); }
+  dispose() { this.fini = true; this.ctx.room.el.classList.remove('avec-ap', 'ap-soir'); stage.renderer.shadowMap.autoUpdate = true; this.retenir(); this.off?.(); this.off2?.(); removeEventListener('keydown', this.touche); document.removeEventListener('visibilitychange', this.cache); this.ctx.hud.removeEventListener('click', this.clic); this.ctx.hud.classList.remove('ap'); this.ctx.room.el.classList.remove('ap-soir'); clearTimeout(this.rv); this.camera.clearViewOffset(); for (const g of Object.values(this.gens)) g.c.dispose(); this.pet?.p.dispose(); disposeTree(this.scene); }
 }
 
 export default {

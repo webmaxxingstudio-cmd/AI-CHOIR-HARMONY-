@@ -1,5 +1,5 @@
 // Bataille de neige : on esquive derrière les forts, on vise, on se bombarde d'amour.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import { Character } from '../three/character.js';
 import { prop, part, clayOf, many, disposeTree } from '../three/models.js';
 import { light, pin } from '../three/stage.js';
@@ -78,9 +78,9 @@ function create(c) {
     const r = Math.max(0, TIME - t); const tt = `${Math.floor(r / 60)}:${String(Math.ceil(r % 60) % 60).padStart(2, '0')}`; const te = $('[data-t]', c.top); if (te && te.textContent !== tt) { te.textContent = tt; if (r < 10 && r > 0 && on) sfx('bip'); }
     const ak = me.choco > 0 ? 'c' : me.ammo + 'g' + me.giga; if (am._k !== ak) { am._k = ak; am.innerHTML = me.choco > 0 ? 'Neige à volonté' : Array.from({ length: 4 }, (_, i) => `<i style="width:17px;height:17px;border-radius:50%;background:${i < me.ammo ? (i === 0 && me.giga ? '#e5345a' : '#6cc3f7') : '#dfe9f3'}"></i>`).join(''); }
     if (on && !over && r <= 0) { over = true; if (c.isHost) { const a = P.a.score, b = P.b.score; setTimeout(() => c.finish({ gagnant: a === b ? null : a > b ? 'a' : 'b', points: { a, b }, detail: 'Touches réussies' }), c.solo ? 0 : 350); } }
-    const asp = camera.aspect, w = asp < 1 ? .46 : .38, mx = lerp(me.x, op.x, w), mz = lerp(me.z, op.z, w), dist = Math.hypot((op.x - me.x) / Math.min(1.5, asp), (op.z - me.z) * 1.1); zoom = damp(zoom, clamp(8.2 + dist * (asp < 1 ? .8 : .95), 10.5, asp < 1 ? 27 : 20), 2.5, dt); cx = damp(cx, mx, 4, dt); cz = damp(cz, mz, 4, dt); camera.position.set(cx, zoom * .78, cz + zoom * .72); camera.lookAt(cx, .4, cz - .3); L.sun.position.set(cx + 6, 12, cz + 5); L.sun.target.position.set(cx, 0, cz);
+    const asp = camera.aspect, w = asp < 1 ? .46 : .38, mx = lerp(me.x, op.x, w), mz = lerp(me.z, op.z, w), dist = Math.hypot((op.x - me.x) / Math.min(1.5, asp), (op.z - me.z) * 1.1); zoom = damp(zoom, clamp((asp < 1 ? 10 : 8.2) + dist * .95, asp < 1 ? 14.5 : 10.5, asp < 1 ? 29 : 20), 2.5, dt); cx = damp(cx, mx, 4, dt); cz = damp(cz, mz, 4, dt); camera.position.set(cx, zoom * .78, cz + zoom * .72); camera.lookAt(cx, .4, cz - .3); L.sun.position.set(cx + 6, 12, cz + 5); L.sun.target.position.set(cx, 0, cz);
   } };
   me.ch.rest = op.ch.rest = ['repos', 'joie'];
   return { view, start() { on = true; }, dispose() { keys.dispose(); me.ch.dispose(); op.ch.dispose(); bg.dispose(); disposeTree(scene); }, test: { me, op, get t() { return t; }, set t(x) { t = x; }, charge, release } };
 }
-export default { id: 'neige', titre: 'Bataille de neige', court: 'Esquive, vise, et bombarde ta moitié.', regle: 'Le plus de touches en 90 secondes. Cache-toi derrière les forts, attrape la boule géante, et gare au pingouin !', aide: matchMedia('(pointer:coarse)').matches ? 'Bouge avec le pouce gauche. Garde « Lancer » appuyé pour tirer plus loin.' : 'Flèches ou ZQSD pour bouger, souris ou espace pour lancer. Reste appuyé pour tirer plus loin.', seul: 'Jouer contre le robot de %', f: '#8fd0fb', o: '#1f6fae', create };
+export default { id: 'neige', titre: 'Bataille de neige', court: 'Esquive, vise, et bombarde ta moitié.', regle: 'Le plus de touches en 90 secondes. Cache-toi derrière les forts, attrape la boule géante, et gare au pingouin !', aide: matchMedia('(pointer:coarse)').matches ? 'Bouge avec le pouce gauche. Garde « Lancer » appuyé pour tirer plus loin.' : 'Flèches ou ZQSD pour bouger, souris ou espace pour lancer. Reste appuyé pour tirer plus loin.', seul: 'Jouer contre le robot de %', f: '#8fd0fb', o: '#1f6fae', create };

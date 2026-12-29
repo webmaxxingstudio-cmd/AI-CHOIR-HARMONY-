@@ -1,5 +1,5 @@
 // La petite planète : les deux amoureux, chacun dans sa ville, sous le vrai soleil du moment.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import land from '../data/land.js';
 import { villes } from '../data/cities.js';
 import { Character } from './character.js';

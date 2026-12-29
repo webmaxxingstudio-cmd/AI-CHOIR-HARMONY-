@@ -1,5 +1,5 @@
 // Le magasin de meubles : chaque objet est assemblé en pièces rondes, puis fondu en deux ou trois maillages.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import { geo, rbox, clay, clayOf } from '../three/models.js';
 
 export const TEINTES = ['#fff6ea', '#ecd9bd', '#c98f5e', '#7d553b', '#ff9db4', '#e5546f', '#ff9b5c', '#ffd25a', '#94d18c', '#3f9c74', '#86cbe8', '#4f7fd9', '#a990ea', '#474d7a', '#332d3d'];

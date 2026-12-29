@@ -1,8 +1,9 @@
 // Lecture des modèles sculptés (assets/models.js) et matière « pâte à modeler ».
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import { index, data } from '../../assets/models.js';
 
-const bin = Uint8Array.from(atob(data), (c) => c.charCodeAt(0)).buffer;
+const brut = atob(data), octets = new Uint8Array(brut.length); for (let i = 0; i < brut.length; i++) octets[i] = brut.charCodeAt(i);
+const bin = octets.buffer;
 const geos = new Map();
 const toLinear = Float32Array.from({ length: 256 }, (_, i) => { const c = i / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; });
 

@@ -1,5 +1,5 @@
 // Minigolf : six trous, chacun sa balle, on joue en même temps.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import { Character } from '../three/character.js';
 import { prop, many, clayOf, rboxMesh, disposeTree } from '../three/models.js';
 import { light, pin } from '../three/stage.js';

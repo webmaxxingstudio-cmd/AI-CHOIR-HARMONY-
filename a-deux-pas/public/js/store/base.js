@@ -75,7 +75,7 @@ let dbp;
 const open = () => dbp ||= new Promise((ok, no) => {
   const r = indexedDB.open('a-deux-pas', 1);
   r.onupgradeneeded = () => { for (const s of ['recs', 'out', 'blobs']) r.result.createObjectStore(s); };
-  r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+  r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); setTimeout(() => no(new Error('armoire muette')), 4000);   // navigation privée, vieux Safari
 });
 const tx = async (s, mode, fn) => { const db = await open(); return new Promise((ok, no) => { const t = db.transaction(s, mode), r = fn(t.objectStore(s)); t.oncomplete = () => ok(r?.result); t.onerror = t.onabort = () => no(t.error); }); };
 export const idb = {

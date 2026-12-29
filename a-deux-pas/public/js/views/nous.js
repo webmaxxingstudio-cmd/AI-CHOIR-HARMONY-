@@ -75,7 +75,7 @@ export function nous(app, el) {
     const x = $('.b.n', w.el); if (x) x.onclick = async () => { w.close(); if (await ask('Supprimer cette lettre ?', 'Elle disparaîtra pour vous deux.', 'Supprimer')) s.del('letters', l.id); };
   }
   function draw() { if (!visible) return; $$('[role=tab]', el).forEach((b) => b.setAttribute('aria-selected', b.dataset.t === tab)); const typed = $('#envie', box)?.value; box.replaceChildren(V[tab]()); if (typed && $('#envie', box)) { $('#envie', box).value = typed; $('#envie', box).focus(); } }
-  $('.onglets', el).onclick = (e) => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; sfx('tap'); draw(); $('.defile', el).scrollTop = 0; } };
+  $('.onglets', el).onclick = (e) => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; sfx('tap'); draw(); b.scrollIntoView({ inline: 'center', block: 'nearest' }); $('.defile', el).scrollTop = 0; } };
   const need = { dates: ['people', 'couple', 'events', 'visits'], album: ['photos', 'msgs'], lettres: ['letters'], envies: ['wishes'], reglages: ['people'] };
   for (const k in need) s.watch(need[k], (ids) => { if (tab !== k) return; if (k === 'album' && ids.size && ![...ids].some((i) => i.startsWith('photos/') || (i.startsWith('msgs/') && (s.get('msgs', i.slice(5)) || { kind: 'photo' }).kind === 'photo'))) return; draw(); });
   return { show() { visible = true; draw(); }, hide() { visible = false; }, tab(t) { tab = t; } };

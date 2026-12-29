@@ -1,5 +1,5 @@
 // Images fabriquées avec les personnages du couple : autocollants, portraits, vignettes.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import { Character } from './character.js';
 import { Pet } from './pet.js';
 import { part, clayOf, disposeTree } from './models.js';

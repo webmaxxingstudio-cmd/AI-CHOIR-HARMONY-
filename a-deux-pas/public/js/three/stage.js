@@ -1,25 +1,30 @@
 // Une seule toile 3D pour toute l'application : on la déplace d'un écran à l'autre.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
+import { mem } from '../store/base.js';
 
+/** sans 3D sur l'appareil, un cœur remplace les portraits */
+const COEUR = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" viewBox="0 0 24 24"><path fill="#ff8fa3" d="M12 18S5.500 14 5.500 9.600A3.500 3.500 0 0 1 12 7.700a3.500 3.500 0 0 1 6.500 1.900C18.500 14 12 18 12 18z"/></svg>');
+const DOIGT = matchMedia('(pointer:coarse)').matches;
 class Stage {
-  constructor() { this.active = null; this.host = null; this.scale = 1; this.slow = 0; }
+  constructor() { this.active = null; this.host = null; this.scale = Math.min(1, Math.max(.45, (+mem.get('finesse') || 1) * 1.2)); this.vain = 0; }
   init() {
     if (this.renderer || this.dead) return !this.dead;
     try {
       this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     } catch { this.dead = true; return false; }
     const r = this.renderer;
-    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.shadowMap.enabled = true; r.shadowMap.type = DOIGT ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;   // ombres plus légères sur téléphone et tablette
     r.toneMapping = THREE.NeutralToneMapping; r.setClearColor(0, 0);
     this.canvas = r.domElement; this.canvas.className = 'toile'; this.canvas.setAttribute('aria-hidden', 'true');
-    this.canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+    this.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.perdu = true; });   // iPhone : fréquent au retour d'une autre appli
+    this.canvas.addEventListener('webglcontextrestored', () => { this.perdu = false; this.fit(true); });
     this.ro = new ResizeObserver(() => this.fit()); this.vu = true;
     this.io = new IntersectionObserver((l) => { const e = l.at(-1); if (e.target === this.host) this.vu = e.isIntersecting; });
     this.clock = performance.now();
     const loop = (now) => {
       requestAnimationFrame(loop);
       const raw = now - this.clock; this.clock = now;
-      if (!this.active || !this.host?.isConnected || document.hidden || !this.vu) return;
+      if (!this.active || !this.host?.isConnected || document.hidden || !this.vu || this.perdu) return;
       const dt = Math.min(raw, 100) / 1000;
       this.tune(raw);
       try { this.active.update?.(dt, now / 1000); } catch (e) { if (!this.active.broken) { this.active.broken = true; console.error(e); } }
@@ -28,18 +33,28 @@ class Stage {
     requestAnimationFrame(loop);
     return true;
   }
-  /** baisse la finesse si l'appareil peine */
+  /** Règle la finesse sur l'appareil. Une image à 30 par seconde peut aussi venir de l'économie d'énergie :
+      si baisser la finesse n'accélère rien, on la rend. */
   tune(ms) {
-    if (ms > 200) return;
-    this.slow = this.slow * .95 + (ms > 30 ? 1 : 0) * .05;
-    if (this.slow > .75 && this.scale > .55) { this.scale -= .15; this.slow = 0; this.fit(true); }
+    if (this.fige) return;
+    this.pause = (this.pause || 0) - ms; if (this.pause > 0) return;             // laisse un écran neuf se poser
+    const t = this.mesure ||= { n: 0, s: 0 }; t.n++; t.s += Math.min(ms, 250);
+    if (t.s < 1200 || t.n < 6) return;
+    const moy = t.s / t.n; this.mesure = null;
+    if (this.essai) {
+      const { avant, scale } = this.essai; this.essai = null;
+      if (moy > avant * .9) { if (++this.vain > 1) this.fige = true; this.regle(scale); return; }
+      this.vain = 0; mem.set('finesse', +this.scale.toFixed(2));
+    }
+    if (moy > 22 && this.scale > .5) { this.essai = { avant: moy, scale: this.scale }; this.regle(Math.max(.45, this.scale * (moy > 45 ? .65 : .8))); }
   }
+  regle(k) { this.scale = k; this.pause = 500; this.fit(true); }
   show(view, host) {
     if (!this.init()) return false;
     if (this.active && this.active !== view) this.active.hidden?.();
     this.active = view;
     if (this.host !== host || this.canvas.parentNode !== host) { if (this.host) { this.ro.unobserve(this.host); this.io.unobserve(this.host); } this.host = host; this.vu = true; host.prepend(this.canvas); this.ro.observe(host); this.io.observe(host); }
-    this.fit(true);
+    this.pause = 900; this.mesure = this.essai = null; this.fige = false; this.vain = 0; this.fit(true);
     return true;
   }
   leave(view) { if (this.active === view) this.active = null; }
@@ -47,17 +62,18 @@ class Stage {
     if (!this.host) return;
     const w = this.host.clientWidth, h = this.host.clientHeight;
     if (!w || !h) return;
-    const pr = Math.min(devicePixelRatio || 1, 2) * this.scale;
+    // au plus 2,6 millions de points : une grande tablette n'en calcule pas trois fois plus qu'un téléphone
+    const pr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2.6e6 / (w * h))) * this.scale;
     if (!force && this.w === w && this.h === h) return;
     this.w = w; this.h = h;
-    this.renderer.setPixelRatio(pr); this.renderer.setSize(w, h);
+    if (this.pr !== pr || this.tw !== w || this.th !== h) { this.pr = pr; this.tw = w; this.th = h; this.renderer.setPixelRatio(pr); this.renderer.setSize(w, h); }
     const c = this.active?.camera;
     if (c) { if (c.isPerspectiveCamera) c.aspect = w / h; this.active.resize?.(w, h); c.updateProjectionMatrix(); }
   }
   /** planche de petites photos rendue d'un coup : dessine(i) prépare la scène du dessin i */
   planche(n, cols, size, scene, camera, dessine) {
-    if (!this.init()) return '';
-    const r = this.renderer, pr = r.getPixelRatio(), sz = r.getSize(new THREE.Vector2()), sh = r.shadowMap.enabled, rows = Math.ceil(n / cols);
+    if (!this.init()) return COEUR;
+    this.pr = 0; const r = this.renderer, pr = r.getPixelRatio(), sz = r.getSize(new THREE.Vector2()), sh = r.shadowMap.enabled, rows = Math.ceil(n / cols);
     r.setPixelRatio(1); r.setSize(cols * size, rows * size, false); r.shadowMap.enabled = false; r.setScissorTest(true); r.toneMappingExposure = 1; camera.aspect = 1;
     for (let i = 0; i < n; i++) { dessine(i); camera.updateProjectionMatrix(); const x = (i % cols) * size, y = (rows - 1 - Math.floor(i / cols)) * size; r.setViewport(x, y, size, size); r.setScissor(x, y, size, size); r.render(scene, camera); }
     const u = r.domElement.toDataURL('image/png');
@@ -67,8 +83,8 @@ class Stage {
   }
   /** photo d'une petite scène, pour les autocollants et les vignettes */
   snap(scene, camera, w, h) {
-    if (!this.init()) return '';
-    const r = this.renderer, pr = r.getPixelRatio(), sz = r.getSize(new THREE.Vector2());
+    if (!this.init()) return COEUR;
+    this.pr = 0; const r = this.renderer, pr = r.getPixelRatio(), sz = r.getSize(new THREE.Vector2());
     r.setPixelRatio(1); r.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
     r.toneMappingExposure = 1; r.render(scene, camera);
     const u = r.domElement.toDataURL('image/png');

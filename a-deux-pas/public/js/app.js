@@ -93,12 +93,15 @@ function build() {
 export function loaded() { const c = $('#chargement'); if (!c) return; c.style.opacity = 0; setTimeout(() => c.remove(), 350); }
 
 async function boot() {
+  self.adpPret = true;                                             // tout le code est chargé : voir index.html
   const store = app.store = await arrive(app);
   build(); loaded();
-  if (store.kind === 'serveur') { mem.set('code', store.code); if (self.Notification?.permission === 'granted' && store.canPush()) store.askPush().catch(() => {}); }
+  if (store.kind === 'serveur') { if (self.Notification?.permission === 'granted' && store.canPush()) store.askPush().catch(() => {}); }
 }
 if ('serviceWorker' in navigator && !self.claude && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 navigator.serviceWorker?.addEventListener?.('message', (e) => { if (e.data?.go && app.views[e.data.go]) app.go(e.data.go); });
 // iPhone : le clavier recouvre la page sans la réduire, on ajuste la hauteur nous-mêmes
-if (self.visualViewport) { const vv = visualViewport, fit = () => { const k = innerHeight - vv.height > 90 && vv.scale < 1.05; $('#app').style.height = k ? vv.height + 'px' : ''; if (k && !$('#jeu.on')) scrollTo(0, 0); }; vv.addEventListener('resize', fit); }
-boot().catch((e) => { console.error(e); put($('#chargement'), `<h1>Oups</h1><p>L’application n’a pas pu démarrer.</p><p>${esc(e.message)}</p>`); });
+if (self.visualViewport) { const vv = visualViewport, plein = {}, fit = () => { const k = innerHeight - vv.height > 90 && vv.scale < 1.05; $('#app').style.height = k ? vv.height + 'px' : '';
+  // clavier ouvert : la barre du bas s'efface pour laisser voir la conversation
+  plein[innerWidth] = Math.max(plein[innerWidth] || 0, innerHeight); $('#app').classList.toggle('clavier', vv.scale < 1.05 && plein[innerWidth] - vv.height > 140 && /INPUT|TEXTAREA/.test(document.activeElement?.tagName)); if (k && !$('#jeu.on')) scrollTo(0, 0); }; vv.addEventListener('resize', fit); fit(); }
+if (!self.adpVieux) boot().catch((e) => { console.error(e); if (!$('#chargement')) document.body.append(h('<div id="chargement"></div>')); self.adpPanne?.('Oups', 'L’application n’a pas pu démarrer.', e.message); });

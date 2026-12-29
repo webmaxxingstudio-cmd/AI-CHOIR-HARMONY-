@@ -1,5 +1,5 @@
 // La chambre du compagnon : on le nourrit, on le lave, on joue, on le caresse, à deux et en direct.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import { h, $, $$, ic, esc, put, sheet, toast, hearts } from '../ui/dom.js';
 import { sfx, buzz } from '../ui/sfx.js';
 import { iso } from '../dates.js';
@@ -43,7 +43,7 @@ class Room {
     this.pet.rest = mood(q); if (!this.act) this.pet.play(...this.pet.rest); this.sleep = q.sleep; this.theme(q.room);
   }
   person(w, look) { if (!look) { this.people[w]?.dispose(); delete this.people[w]; return; } const left = w === this.app.store.me; if (!this.people[w]) { const c = this.people[w] = new Character(look); c.rest = ['assis', 'joie']; c.play('assis', 'joie'); c.root.position.set(left ? -2.15 : 1.95, .0, left ? -.55 : .1); c.root.rotation.y = left ? .75 : -.85; c.root.scale.setScalar(.95); this.scene.add(c.root); } this.people[w].setLook(look); }
-  resize(w, h) { const a = w / h; this.asp = a; frame(this.camera, new THREE.Vector3(0, a > 1.1 ? 1.05 : .95, 0), new THREE.Vector3(0, .36, 1).normalize(), a > 1.1 ? 5.4 : 5.1, 2.75, a); }
+  resize(w, h) { const a = w / h; this.asp = a; frame(this.camera, new THREE.Vector3(0, a > 1.1 ? 1.05 : .95, 0), new THREE.Vector3(0, .36, 1).normalize(), a > 1.1 ? 5.4 : 5.9, 2.75, a); }
   /** lance une action animée ; done quand elle finit */
   do(kind, o = {}) {
     if (!this.pet) return; const p = this.pet;

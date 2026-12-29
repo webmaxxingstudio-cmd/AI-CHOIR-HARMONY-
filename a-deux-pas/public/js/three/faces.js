@@ -1,5 +1,5 @@
 // Les visages, dessinés sur une planche de 16 expressions.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 
 export const FACES = ['calme', 'cligne', 'joie', 'oh', 'triste', 'amour', 'clin', 'dodo', 'bisou', 'fache', 'rire', 'vertige', 'timide', 'miam', 'pleure', 'malin'];
 const CW = 320, CH = 240;

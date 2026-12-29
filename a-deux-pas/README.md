@@ -57,6 +57,8 @@ Réglages de cette version :
 | `ROOM_MB` | place pour les photos et vocaux d'un couple, en Mo | 2000 |
 | `PUSH_CONTACT` | contact transmis aux services de notification, par exemple `mailto:toi@exemple.fr` | adresse d'exemple |
 
+**Téléphones acceptés** : iPhone et iPad sous iOS 15.4 ou plus, Android avec Chrome à jour. Sans 3D sur l'appareil, les messages, photos et dates marchent quand même.
+
 **Sur le téléphone** : ouvre l'adresse puis « Ajouter à l'écran d'accueil ». Sur iPhone, c'est obligatoire pour recevoir les notifications. Active-les ensuite dans Nous > Réglages.
 
 ## Votre code, votre clé

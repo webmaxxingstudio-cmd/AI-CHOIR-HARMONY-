@@ -1,5 +1,5 @@
 // Le compagnon partagé : chat, shiba, lapin ou bébé dragon.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import { part, clayOf } from './models.js';
 import { Face } from './faces.js';
 

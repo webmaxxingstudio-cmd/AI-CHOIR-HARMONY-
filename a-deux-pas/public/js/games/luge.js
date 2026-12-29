@@ -1,5 +1,5 @@
 // La grande glissade : une descente en luge, bonus, tremplins et boules de neige.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import { Character } from '../three/character.js';
 import { prop, many, clayOf, disposeTree, part } from '../three/models.js';
 import { light, pin } from '../three/stage.js';
@@ -74,7 +74,7 @@ function create(c) {
     if (on && !me.end && !op.end && Math.abs(me.s - op.s) < 1.7 && Math.abs(me.u - op.u) < 1.15 && Math.abs(me.y - op.y) < 1) { const d = Math.sign(me.u - op.u) || (c.me === 'a' ? -1 : 1); me.vu = d * 6; if (c.solo) op.vu = -d * 6; if (!me.bump || t - me.bump > .6) { me.bump = t; sfx('tac'); buzz(12); } }
     draw(me, dt); draw(op, dt); spray.update(dt); hrt.update(dt);
     for (let i = balls.length - 1; i >= 0; i--) { const b = balls[i], q = b.w === c.me ? op : me; b.t += dt; b.s += b.d * (b.d > 0 ? 34 : 6) * dt; if (Math.abs(b.s - q.s) < 45) b.u = damp(b.u, q.u, 2.6, dt); P3(b.s, b.u, .5, b.m.position); b.m.rotation.x -= dt * 14; const hit = Math.abs(b.s - q.s) < 1.6 && Math.abs(b.u - q.u) < 1.2 && q.y < 1.6; if (hit || b.t > 4) { if (hit) { if (q === me || c.solo) knock(q); spray.emit(b.m.position, 14, { colors: ['#fff'], size: .3 }); } scene.remove(b.m); b.m.geometry.dispose(); balls.splice(i, 1); } }
-    for (const o of gs) { o.m.visible = !(o.hid > t) && o.s > me.s - 8 && o.s < me.s + 150; o.m.rotation.y = now * 1.6; } cs.forEach((o, i) => { const s = o.got || o.s < me.s - 6 || o.s > me.s + 120 ? 0 : .62; if (s || !o.z) { o.z = !s; P3(o.s, o.u, (o.y || 0) + .75, D.position); D.rotation.set(0, now * 2.6 + o.s * .3, 0); D.scale.setScalar(s); D.updateMatrix(); cm.setMatrixAt(i, D.matrix); } }); cm.instanceMatrix.needsUpdate = true;
+    for (const o of gs) { o.m.visible = !(o.hid > t) && o.s > me.s - 8 && o.s < me.s + 150; o.m.rotation.y = now * 1.6; } let nc = 0; for (const o of cs) { if (o.got || o.s < me.s - 6 || o.s > me.s + 90) continue; P3(o.s, o.u, (o.y || 0) + .75, D.position); D.rotation.set(0, now * 2.6 + o.s * .3, 0); D.scale.setScalar(.62); D.updateMatrix(); cm.setMatrixAt(nc++, D.matrix); } cm.count = nc; cm.instanceMatrix.needsUpdate = true;
     if (on && me.v > 10 && Math.abs(steer) > .7 && me.y <= 0 && Math.random() < dt * 4) sfx('glisse');
     cu = damp(cu, me.u, 5, dt); const nar = camera.aspect < 1, back = me.end ? 8 : nar ? 9 : 6.6; P3(me.s - back, cu * .82, 0, v); cam.copy(v); cam.y = T.y(me.s - back) + (nar ? 5.2 : 3.5) + me.y * .55; if (me.end) { P3(me.s + 7, cu + 3, 2.6, v); cam.lerpVectors(camera.position, v, 1 - Math.exp(-dt * 2.4)); } camera.position.copy(cam); if (me.end) look.lerp(v.copy(me.root.position).setY(me.root.position.y + 1), 1 - Math.exp(-dt * 5)); else P3(me.s + (nar ? 7 : 9), cu * .6, (nar ? .2 : 1) + me.y * .4, look); camera.lookAt(look);
     const f = (nar ? 72 : 56) + (me.tb > 0 ? 11 : 0); fov = damp(fov, f, 4, dt); if (Math.abs(camera.fov - fov) > .05) { camera.fov = fov; camera.updateProjectionMatrix(); }

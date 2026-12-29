@@ -1,5 +1,5 @@
 // Dessine et devine : en direct à tour de rôle, ou un dessin laissé en surprise.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import { Character } from '../three/character.js';
 import { part, disposeTree } from '../three/models.js';
 import { light } from '../three/stage.js';

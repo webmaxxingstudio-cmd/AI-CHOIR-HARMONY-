@@ -14,10 +14,28 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="css/app.css">
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<link rel="modulepreload" href="vendor/three.module.min.js"><link rel="modulepreload" href="vendor/three.core.min.js"><link rel="modulepreload" href="assets/models.js"><link rel="modulepreload" href="js/data/cities.js"><link rel="modulepreload" href="js/data/land.js">
 </head>
 <body>
 <div id="chargement"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.400 3.5 9.300A4.600 4.600 0 0 1 12 6.800a4.600 4.600 0 0 1 8.500 2.500c0 6.100-8.500 11.200-8.500 11.200z"/></svg><h1>À deux pas</h1><p>On rapproche vos deux villes…</p></div>
+<script>
+// Écrit en vieux JavaScript exprès : doit marcher partout pour expliquer ce qui bloque au lieu de laisser tourner le cœur.
+(function () {
+  var err = '', fini = 0;
+  function dire(t, p, detail) {
+    var c = document.getElementById('chargement'); if (!c || fini) return; fini = 1; c.innerHTML = '';
+    var h = document.createElement('h1'), a = document.createElement('p'), b = document.createElement('button'); h.textContent = t; a.textContent = p; b.textContent = 'Réessayer'; b.className = 'b'; b.onclick = function () { location.reload(); };
+    c.appendChild(h); c.appendChild(a); c.appendChild(b); if (detail) { var d = document.createElement('p'); d.style.cssText = 'font-size:13px;opacity:.8;max-width:34ch'; d.textContent = 'Détail : ' + detail; c.appendChild(d); }
+  }
+  self.adpPanne = dire;
+  var vieux = !('noModule' in document.createElement('script')) || !self.HTMLDialogElement || !self.ResizeObserver || !self.PointerEvent;
+  [Array, String].forEach(function (C) { if (!C.prototype.at) Object.defineProperty(C.prototype, 'at', { value: function (i) { i = Math.trunc(i) || 0; return this[i < 0 ? this.length + i : i]; }, writable: true, configurable: true }); });
+  if (vieux) { self.adpVieux = true; addEventListener('load', function () { dire('Presque !', 'Ce navigateur est trop ancien pour l’application. Mets à jour ton téléphone (iPhone : iOS 15.4 ou plus) ou essaie avec Chrome à jour.', navigator.userAgent.slice(0, 160)); }); return; }
+  addEventListener('error', function (e) { if (self.adpPret) return; var s = e.target && (e.target.src || e.target.href); if (e.target && e.target.rel) return; err = s ? 'fichier non reçu ' + s.split('/').pop() : e.message || err; if (s || e.message) setTimeout(function () { if (!self.adpPret) dire('Oups', 'L’application n’a pas pu se charger. Vérifie ta connexion, puis réessaie.', err); }, 1500); }, true);
+  setTimeout(function () { if (!self.adpPret && !fini) { var p = document.querySelector('#chargement p'); if (p) p.textContent = 'La connexion est un peu lente, encore un instant…'; } }, 9000);
+  setTimeout(function () { if (!self.adpPret) dire('C’est long…', 'La connexion semble trop faible. Rapproche-toi du Wi-Fi, puis réessaie.', err); }, 60000);
+})();
+</script>
 <div id="app"><main id="vues"></main><nav class="bas" aria-label="Écrans"></nav></div>
 <div id="arrivee"></div>
 <div id="jeu" role="region" aria-label="Jeu"></div>

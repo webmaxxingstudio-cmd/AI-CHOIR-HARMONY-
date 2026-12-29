@@ -1,5 +1,5 @@
 // Petites particules : coeurs, étoiles, flocons, éclaboussures.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import { geo, clay } from './models.js';
 
 const d = new THREE.Object3D(), col = new THREE.Color();

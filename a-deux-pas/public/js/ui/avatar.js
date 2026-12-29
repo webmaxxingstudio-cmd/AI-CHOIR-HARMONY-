@@ -1,5 +1,5 @@
 // Atelier : chacun crée son petit personnage.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import { h, $, $$, ic } from './dom.js';
 import { sfx } from './sfx.js';
 import { stage, light } from '../three/stage.js';

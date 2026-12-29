@@ -1,5 +1,5 @@
 // Les deux amoureux : un corps en pièces souples, animé à la main par poses.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import { part, clay, clayOf } from './models.js';
 import { Face } from './faces.js';
 

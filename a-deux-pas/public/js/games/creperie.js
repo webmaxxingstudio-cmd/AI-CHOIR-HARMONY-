@@ -1,5 +1,5 @@
 // La crêperie : la cuisine est coupée en deux, on se passe tout par le comptoir.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 import { Character } from '../three/character.js';
 import { Pet } from '../three/pet.js';
 import { prop, part, clayOf, rboxMesh, disposeTree } from '../three/models.js';

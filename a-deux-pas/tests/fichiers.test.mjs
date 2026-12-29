@@ -8,3 +8,9 @@ test('aucun fichier de l’application n’est écarté par .gitignore', (t) => 
   let vus; try { vus = new Set(execFileSync('git', ['ls-files', '-co', '--exclude-standard', '-z', '.'], { cwd: pub, stdio: 'pipe' }).toString().split('\0')); } catch { return t.skip('hors de git'); }
   assert.deepEqual(tous.map((f) => path.relative(pub, f)).filter((f) => !vus.has(f)), []);
 });
+test('rien qui bloque les téléphones d’avant 2023', () => {
+  for (const f of tous.filter((f) => f.endsWith('.js') && !f.includes('/vendor/'))) assert.doesNotMatch(fs.readFileSync(f, 'utf8'), /from\s*['"][^.'"/]/, path.relative(pub, f) + ' : import sans chemin');
+  const css = fs.readFileSync(path.join(pub, 'css/app.css'), 'utf8').replace('@supports(height:1dvh){:root{--vh:1dvh}}', ''), html = fs.readFileSync(path.join(pub, 'index.html'), 'utf8');
+  assert.doesNotMatch(css, /light-dark\(|:has\(|\d[ds]vh|color-mix\(|@container/); assert.doesNotMatch(html, /importmap/); assert.match(html, /adpPanne/);
+  assert.match(css, /#v-accueil\{overflow-y:auto/);                              // l'accueil doit défiler au doigt
+});

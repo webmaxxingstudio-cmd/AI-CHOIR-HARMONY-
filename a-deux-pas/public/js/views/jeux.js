@@ -13,7 +13,7 @@ import luge from '../games/luge.js';
 import dessin from '../games/dessin.js';
 import appart from '../games/appart.js';
 import { meuble, allumer } from '../games/meubles.js';
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three.module.min.js';
 
 const GAMES = { appart, neige, creperie, golf, luge, dessin };
 const P = (s, n, x, y, z, k = 1, r = 0, m) => { const o = prop(n, x, y, z, k, r, m); s.add(o); return o; };
