@@ -177,7 +177,7 @@ class Appart {
 
   // ── vivre ──
   aller(g, x, z, fin) { if (g.siege) this.lever(g); g.path = P.chemin(this.grille(), g.pos.x, g.pos.z, x, z).slice(1); g.fin = fin; g.pose = 'marche'; g.face = 'joie'; if (!g.path.length) { g.path = null; g.pose = 'repos'; fin?.(); } }
-  lever(g) { g.siege = null; g.lit = 0; if (g.pos.y > .03) { const [x, z] = P.libre(this.grille(), g.pos.x, g.pos.z); g.saut = null; g.pos.set(x, 0, z); } g.pose = 'repos'; g.face = 'joie'; }
+  lever(g) { g.siege = g.saut = null; g.lit = 0; if (g.pos.y > .001) { const [x, z] = P.libre(this.grille(), g.pos.x, g.pos.z); g.pos.set(x, 0, z); } g.pose = 'repos'; g.face = 'joie'; }
   quitterMeuble(id) { const g = this.gens?.[this.me]; if (g?.siege?.id === id) this.lever(g); }
   utiliser(id) {
     const g = this.gens[this.me], i = this.items.get(id), U = M[i.k].u, p = P.pose3(M, this.items, i), o = this.gens[this.ot]; if (!U || !p) return false;
