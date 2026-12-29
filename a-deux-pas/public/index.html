@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>À deux pas</title>
+<meta name="claude:search" content="Application pour couple à distance : une planète 3D montre les deux amoureux dans leur ville, la distance et le compte à rebours des retrouvailles. On y échange messages, photos et autocollants, on élève un animal à deux et on joue à cinq jeux 3D ensemble (boules de neige, crêperie, minigolf, luge, dessin). Couleurs vives, personnages mignons, sur téléphone ou ordinateur.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="description" content="La petite application des couples à distance.">
+<meta name="theme-color" content="#4ab6f2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="À deux pas">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<div id="chargement"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.400 3.5 9.300A4.600 4.600 0 0 1 12 6.800a4.600 4.600 0 0 1 8.500 2.500c0 6.100-8.500 11.200-8.500 11.200z"/></svg><h1>À deux pas</h1><p>On rapproche vos deux villes…</p></div>
+<div id="app"><main id="vues"></main><nav class="bas" aria-label="Écrans"></nav></div>
+<div id="arrivee"></div>
+<div id="jeu" role="region" aria-label="Jeu"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

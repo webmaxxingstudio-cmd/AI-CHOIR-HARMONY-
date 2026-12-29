@@ -1,0 +1,13 @@
+{
+  "name": "a-deux-pas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "À deux pas : la petite application des couples à distance",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": { "web-push": "^3.6.7", "ws": "^8.18.0" }
+}

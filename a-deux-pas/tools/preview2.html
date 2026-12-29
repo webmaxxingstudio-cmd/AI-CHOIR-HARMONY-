@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf8><style>body{margin:0}#h{width:100vw;height:100vh;background:linear-gradient(#5cc0f5,#d8f2ff)}canvas{display:block}</style><div id=h></div>
+<script type="importmap">{"imports":{"three":"/vendor/three.module.min.js"}}</script>
+<script type="module">
+import {Globe} from '/js/three/globe.js'; import {stage} from '/js/three/stage.js'; import {DEFAULT_LOOKS as L} from '/js/three/character.js';
+const g=new Globe(); const C={paris:{lat:48.8,lng:2.3},tokyo:{lat:35.6,lng:139.7},lyon:{lat:45.7,lng:4.8},montreal:{lat:45.5,lng:-73.5}};
+const [a,b,t]=(location.hash.slice(1)||'paris-montreal').split('-'); if(t==='nuit')document.querySelector('#h').style.background='linear-gradient(#0f1440,#3b3f86)';
+g.set({me:{look:L.a,city:C[a]},other:{look:L.b,city:C[b],pose:'dodo',face:'dodo'},together:t==='ens',night:t==='nuit'}); stage.show(g,document.querySelector('#h')); setTimeout(()=>{g.kiss(0,3)},300); setTimeout(()=>document.title='ok',2500);
+</script>

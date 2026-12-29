@@ -1,0 +1,23 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;background:#cfeaff}</style>
+<script type="importmap">{"imports":{"three":"/vendor/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {Character,HAIRS,HATS,DEFAULT_LOOKS,SKINS,HAIR_COLORS,CLOTHES} from '/js/three/character.js';
+import {Pet} from '/js/three/pet.js'; import {index} from '/assets/models.js'; import {prop} from '/js/three/models.js';
+const mode=location.hash.slice(1)||'hair';
+const r=new THREE.WebGLRenderer({antialias:true}); r.setSize(innerWidth,innerHeight); document.body.append(r.domElement);
+r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap; r.toneMapping=THREE.NeutralToneMapping;
+const s=new THREE.Scene(); s.background=new THREE.Color('#bfe6ff');
+s.add(new THREE.HemisphereLight('#ffffff','#e9d9ff',2.5)); const d=new THREE.DirectionalLight('#fff4e4',2.5); d.position.set(4,9,7); d.castShadow=true; d.shadow.mapSize.set(2048,2048); Object.assign(d.shadow.camera,{left:-9,right:9,top:9,bottom:-9}); s.add(d);
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({color:'#9fdcb0'})); fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; s.add(fl);
+const cam=new THREE.PerspectiveCamera(28,innerWidth/innerHeight,.1,100);
+const back=mode.endsWith('B');
+let W=7;const put=(o,i)=>{o.position.x=(i%W-(W-1)/2)*1.45;o.position.z=-Math.floor(i/W)*2.1; if(back)o.rotation.y=2.6; s.add(o)};
+const L=DEFAULT_LOOKS;
+if(mode.startsWith('hair')){HAIRS.forEach(([h],i)=>{const c=new Character({...L.a,hair:h,hairColor:HAIR_COLORS[i%10],skin:SKINS[i%7],top:CLOTHES[i%10]});c.snap();put(c.root,i)});const c=new Character({...L.b,beard:true,glasses:'rondes'});c.snap();put(c.root,11)}
+if(mode.startsWith('hat')){HATS.slice(1).forEach(([h],i)=>{const c=new Character({...L[i%2?'a':'b'],hat:h,hatColor:CLOTHES[i]});c.snap();put(c.root,i)});['bonnet','fleurs','casquette'].forEach((h,i)=>{const c=new Character({...L.a,hair:['afro','boucles','chignon'][i],hat:h});c.snap();put(c.root,8+i)})}
+if(mode==='pose'){['coucou','hourra','danse','lance','arme','touche','porte','calin','bisou','dodo','assis','luge','triste','pleure','rire','pense','boude','coeur','golf','envoi','course'].forEach((p,i)=>{const c=new Character(L[i%2?'a':'b']);c.play(p,['joie','rire','amour','malin','fache','vertige','calme','joie','bisou','dodo','timide','oh','triste','pleure','rire','malin','fache','amour','calme','clin','joie'][i]);for(let k=0;k<30;k++)c.update(.05);put(c.root,i)})}
+if(mode.startsWith('pet')){['cat','shiba','lapin','dragon','cat','shiba','lapin','dragon'].forEach((k,i)=>{const p=new Pet(k);if(i>3){p.play(['mange','dodo','assis','joie'][i-4],['miam','dodo','joie','rire'][i-4]);p.dress([{head:'noeud',neck:'papillon'},{head:'bonnet',neck:'echarpe'},{head:'couronne'},{head:'fleurs'}][i-4])}for(let k=0;k<20;k++)p.update(.05);p.root.scale.setScalar(1.6);W=4;put(p.root,i)})}
+if(mode.startsWith('prop')){W=9;const n=Object.keys(index).slice(Object.keys(index).indexOf('heart')).filter(k=>!k.includes('face'));n.forEach((k,i)=>{const o=prop(k,0,['heart','star','plane','bow','scarf','blades','pillow'].includes(k)?.7:0);put(o,i)})}
+cam.position.set(0,mode.startsWith('prop')?7:3.2,mode.startsWith('prop')?13:mode==='pose'?14:11.5); cam.lookAt(0,.75,mode.startsWith('prop')?-3:-1.6); r.render(s,cam); document.title='ok';
+</script>
