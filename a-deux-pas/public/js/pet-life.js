@@ -5,7 +5,7 @@ const FALL = { food: 3.2, fun: 3, clean: 1.6, energy: 2.6 };         // points p
 export const LEVELS = [0, 40, 110, 220, 380, 600, 900, 1300, 1800, 2500];
 export const STAGES = [[1, 'Bébé', .82], [3, 'Petit', .95], [5, 'Ado', 1.08], [8, 'Grand', 1.2]];
 export const SHOP = [
-  ['noeud', 'Noeud', 30, 'head', '#ff5d73'], ['papillon', 'Noeud papillon', 40, 'neck', '#4f8dff'], ['echarpe', 'Écharpe', 60, 'neck', '#ff9b5c'], ['bonnet', 'Bonnet', 80, 'head', '#4f8dff'], ['beret', 'Béret', 100, 'head', '#ff5d73'],
+  ['noeud', 'Nœud', 30, 'head', '#ff5d73'], ['papillon', 'Nœud papillon', 40, 'neck', '#4f8dff'], ['echarpe', 'Écharpe', 60, 'neck', '#ff9b5c'], ['bonnet', 'Bonnet', 80, 'head', '#4f8dff'], ['beret', 'Béret', 100, 'head', '#ff5d73'],
   ['casquette', 'Casquette', 100, 'head', '#63c98a'], ['fleurs', 'Fleurs', 150, 'head', ''], ['grenouille', 'Grenouille', 220, 'head', ''], ['couronne', 'Couronne', 350, 'head', ''],
 ];
 export const ROOMS = [['pastel', 'Pastel', 0], ['foret', 'Forêt', 120], ['nuit', 'Étoiles', 180], ['plage', 'Plage', 240]];
@@ -54,4 +54,4 @@ export function care(app, kind) {
   const l2 = now(app).level;
   return { combo, level: l2 > lv ? l2 : 0 };
 }
-export const age = (q) => { const d = Math.max(0, days(q.born, iso())); return d === 0 ? 'arrivé aujourd’hui' : `avec vous depuis ${d} jour${d > 1 ? 's' : ''}`; };
+export const age = (q) => { const d = Math.max(0, days(q.born, iso())); return d === 0 ? 'avec vous depuis aujourd’hui' : `avec vous depuis ${d} jour${d > 1 ? 's' : ''}`; };

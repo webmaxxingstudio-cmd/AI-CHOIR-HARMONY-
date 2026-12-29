@@ -14,7 +14,7 @@ export class Burst {
     this.mesh.frustumCulled = false; this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     d.scale.setScalar(0); d.updateMatrix();
     for (let i = 0; i < max; i++) { this.mesh.setMatrixAt(i, d.matrix); this.mesh.setColorAt(i, col.set('#ff5d73')); }
-    scene.add(this.mesh);
+    this.mesh.visible = false; scene.add(this.mesh);          // rien à dessiner tant que rien ne vole
   }
   emit(pos, n = 12, o = {}) {
     const { speed = 2.5, up = 2, size = .14, life = 1.1, colors = ['#ff5d73', '#ff8fa3', '#ffd23f'], gravity = 4, spread = 1, dir } = o;
@@ -23,7 +23,7 @@ export class Burst {
       this.ps[i] = { x: pos.x, y: pos.y, z: pos.z, vx: Math.cos(a) * r * speed + (dir?.x || 0), vy: up * (.6 + Math.random() * .8) + (dir?.y || 0), vz: Math.sin(a) * r * speed + (dir?.z || 0), s: size * (.6 + Math.random() * .8), t: 0, l: life * (.7 + Math.random() * .6), g: gravity, r: (Math.random() - .5) * 6, a: Math.random() * 6 };
       this.mesh.setColorAt(i, col.set(colors[k % colors.length]));
     }
-    this.mesh.instanceColor.needsUpdate = true;
+    this.mesh.instanceColor.needsUpdate = true; this.mesh.visible = true;
   }
   update(dt) {
     let any = false;
@@ -38,7 +38,7 @@ export class Burst {
       }
       d.updateMatrix(); this.mesh.setMatrixAt(i, d.matrix);
     }
-    if (any) this.mesh.instanceMatrix.needsUpdate = true;
+    if (any) this.mesh.instanceMatrix.needsUpdate = true; else this.mesh.visible = false;
   }
 }
 

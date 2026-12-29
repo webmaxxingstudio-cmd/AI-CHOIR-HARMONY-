@@ -15,13 +15,14 @@ export class Room {
   }
   say(k, o = {}) { this.s.emit('jeu', { k, s: this.sid, ...o }, k === 'inv' ? 'jeu' : undefined); }
   open(id, auto) {
+    if (this.games[id].libre) return this.entrer(id);
     this.g = this.games[id]; this.sid = null; this.wait = false; this.playing = false;
     this.el.classList.add('on'); this.el.innerHTML = '<div class="scenej"></div><div class="hud"></div><div class="voile"></div>';
     this.el.style.background = this.g.ciel || '#bfe6ff';
     if (!auto) this.showLobby();
   }
-  bye() { if (this.sid && !this.solo) this.say('bye'); this.stop(); this.el.classList.remove('on'); this.el.innerHTML = ''; this.lobby = false; this.sid = null; clearInterval(this.nag); const v = this.app.views[this.app.tab]; v.show?.(); }
-  stop() { clearInterval(this.hb); clearTimeout(this.cd); if (this.play_) { const p = this.play_; this.play_ = null; stage.leave(p.view); try { p.dispose?.(); } catch (e) { console.error(e); } } this.on.clear(); this.stateFn = null; this.playing = false; }
+  bye() { if (this.sid && !this.solo) this.say('bye'); this.stop(); this.solo = this.over = false; this.el.classList.remove('on'); this.el.innerHTML = ''; this.lobby = false; this.sid = null; clearInterval(this.nag); const v = this.app.views[this.app.tab]; v.show?.(); }
+  stop() { clearInterval(this.hb); clearTimeout(this.cd); if (this.play_) { const p = this.play_; this.play_ = null; stage.leave(p.view); try { p.dispose?.(); } catch (e) { console.error(e); } } this.on.clear(); this.stateFn = null; this.playing = this.libre = false; }
   faces(a = 'joie', b = 'joie', pa = 'repos', pb = 'repos', ta = '', tb = '') { const { app, s } = this; const one = (w, f, p, t) => `<div><img alt="" src="${portrait(app.look(w), p, f, true)}">${esc(app.name(w))}${t ? `<div class="t num" style="font-size:24px;color:var(--rosetxt)">${esc(t)}</div>` : ''}</div>`; return `<div class="deux">${one(s.me, a, pa, ta)}${one(s.other, b, pb, tb)}</div>`; }
   veil(html) { let v = $('.voile', this.el); if (!v) this.el.append(v = h('<div class="voile"></div>')); v.innerHTML = `<div class="boite">${html}</div>`; return v; }
   showLobby() {
@@ -39,17 +40,18 @@ export class Room {
     };
   }
   invite() { this.sid = uid(8); this.host = true; this.wait = true; this.say('inv', { g: this.g.id }); clearInterval(this.nag); let n = 0; this.nag = setInterval(() => { if (++n > 14) { clearInterval(this.nag); this.wait = false; this.sid = null; toast(`${this.app.name(this.s.other)} n’a pas répondu.`); if (this.lobby && !this.playing) this.showLobby(); } else this.say('inv', { g: this.g.id }); }, 3000); this.showLobby(); }
-  accept(m) { this.dismiss?.(); if (!this.games[m.g]) return; if (this.playing || this.lobby) this.stop(); clearInterval(this.nag); this.open(m.g, true); this.lobby = true; this.sid = m.s; this.host = false; this.veil(`<h2>${this.g.titre}</h2><p>Connexion à ${esc(this.app.name(this.s.other))}…</p><button class="lien" data-q>Annuler</button>`).onclick = (e) => { if (e.target.closest('[data-q]')) this.bye(); }; let n = 0; this.say('ok'); this.nag = setInterval(() => { if (++n > 8) { clearInterval(this.nag); toast('La partie n’a pas pu démarrer.'); this.bye(); } else this.say('ok'); }, 1200); }
+  accept(m) { this.dismiss?.(); if (!this.games[m.g]) return; if (this.playing || this.lobby) this.stop(); clearInterval(this.nag); this.wait = false; this.solo = this.over = false; this.mode = null; if (this.games[m.g].libre) return this.entrer(m.g); this.open(m.g, true); this.lobby = true; this.sid = m.s; this.host = false; this.veil(`<h2>${this.g.titre}</h2><p>Connexion à ${esc(this.app.name(this.s.other))}…</p><button class="lien" data-q>Annuler</button>`).onclick = (e) => { if (e.target.closest('[data-q]')) this.bye(); }; let n = 0; this.say('ok'); this.nag = setInterval(() => { if (++n > 8) { clearInterval(this.nag); toast('La partie n’a pas pu démarrer.'); this.bye(); } else this.say('ok'); }, 1200); }
   signal(m) {
-    const who = this.app.name(this.s.other);
+    const who = this.app.name(this.s.other); if (typeof m.s !== 'string') return;
     if (m.k === 'inv' && this.games[m.g]) {
       if (this.sid === m.s || this.refused === m.s) return;
       if (this.wait && this.g?.id === m.g) { if (this.s.me === 'b') { this.wait = false; this.accept(m); } return; }   // invitations croisées
-      if (this.playing || this.asked === m.s) return;
+      if ((this.playing && !this.solo && !this.libre) || (this.libre && this.g.id === m.g) || this.asked === m.s) return;
       this.asked = m.s; sfx('sonne'); buzz([80, 60, 80]); this.dismiss?.();
-      const end = toast(`${who} t’invite : ${this.games[m.g].titre}`, { act: () => this.accept(m), label: 'Jouer', ms: 40000 }); this.dismiss = () => { end(); this.dismiss = null; };
+      const end = toast(this.games[m.g].libre ? `${who} t’attend dans votre appart` : `${who} t’invite : ${this.games[m.g].titre}`, { act: () => this.accept(m), label: this.games[m.g].libre ? 'Rejoindre' : 'Jouer', ms: 40000 }); this.dismiss = () => { end(); this.dismiss = null; };
     } else if (m.k === 'non') { if (this.asked === m.s) this.dismiss?.(); if (this.sid === m.s && this.wait) { clearInterval(this.nag); this.wait = false; this.sid = null; toast(`${who} ne peut pas jouer maintenant.`); this.showLobby(); } }
-    else if (m.s !== this.sid || !this.sid) return;
+    else if (m.s !== this.sid || !this.sid || this.solo) return;
+    else if (this.libre) { if (m.k === 'bye') this.play_?.parti?.(); }
     else if (m.k === 'ok' && this.host) { if (this.wait) { clearInterval(this.nag); this.wait = false; this.seed = Math.floor(Math.random() * 1e9); this.say('go', { seed: this.seed }); this.launch({ sid: this.sid, seed: this.seed, host: true }); } else if (this.playing) this.say('go', { seed: this.seed }); }
     else if (m.k === 'go' && !this.host) { if (this.playing && this.seed === m.seed) return; clearInterval(this.nag); this.seed = m.seed; this.launch({ sid: m.s, seed: m.seed, host: false }); }
     else if (m.k === 'hb') this.heard = performance.now();
@@ -57,19 +59,31 @@ export class Room {
     else if (m.k === 're') { this.again = true; if (this.mine && this.host) this.redo(); else if (this.over && !this.mine) $('[data-att]', this.el)?.replaceChildren(`${who} veut rejouer !`); }
     else if (m.k === 'bye') { if (this.playing || this.over || this.lobby) { toast(`${who} a quitté la partie.`); this.stop(); this.sid = null; this.over = false; this.mine = this.again = false; this.showLobby(); } }
   }
+  /** un lieu partagé où l'on entre sans invitation ni compte à rebours */
+  entrer(id) {
+    this.stop(); clearInterval(this.nag); this.g = this.games[id]; this.sid = id; this.seed = 1; this.host = true; this.solo = this.over = this.wait = this.mine = this.again = false; this.mode = null; this.playing = this.lobby = this.libre = true;
+    this.el.classList.add('on'); this.el.innerHTML = '<div class="scenej"></div><div class="hud"></div>'; this.el.style.background = this.g.ciel; const play = this.monter(); if (!play) return this.bye(); play.start?.();
+  }
+  /** prévient l'autre qu'on l'attend dans un lieu partagé */
+  appeler(id) { this.say('inv', { g: id, s: uid(8) }); }
   redo() { this.mine = this.again = false; this.seed = Math.floor(Math.random() * 1e9); this.say('go', { seed: this.seed }); this.launch({ sid: this.sid, seed: this.seed, host: true }); }
   async launch({ sid, seed, host, solo = false }) {
     this.stop(); this.sid = sid; this.seed = seed; this.host = host; this.solo = solo; this.over = false; this.mine = this.again = false; this.playing = true; this.lobby = true; this.heard = performance.now();
-    const { app, s, el } = this; $('.voile', el)?.remove(); $('.scenej', el).replaceWith(h('<div class="scenej"></div>')); const hud = $('.hud', el); hud.innerHTML = `<div class="hautj"><div class="row" data-g></div><button class="jeton quit" aria-label="Quitter le jeu">${ic('x')}</button></div>`;
-    $('.quit', hud).onclick = () => { if (this.solo || this.over) { this.stop(); this.solo ? this.showLobby() : this.bye(); this.solo = false; } else this.bye(); };
-    const net = { send: (y, v) => { if (!solo) s.emit('jm', { s: sid, y, v }); }, on: (y, f) => { if (!this.on.has(y)) this.on.set(y, []); this.on.get(y).push(f); }, state: (v) => { if (!solo) s.state({ s: sid, v }); }, onState: (f) => { this.stateFn = f; } };
-    const ctx = { app, hud, top: $('[data-g]', hud), host: $('.scenej', el), me: s.me, other: s.other, look: (w) => app.look(w), name: (w) => app.name(w), seed, rng: rng(seed), solo, isHost: host, net, room: this, finish: (r) => this.end(r), shout: (t, small) => this.shout(t, small) };
-    let play; try { play = this.g.create(ctx); } catch (e) { console.error(e); toast('Ce jeu n’a pas pu s’ouvrir sur cet appareil.'); this.stop(); return this.showLobby(); }
-    this.play_ = play; if (play.view && !stage.show(play.view, ctx.host)) { toast('La 3D n’est pas disponible sur cet appareil.'); this.stop(); return this.showLobby(); }
+    const play = this.monter(); if (!play) return this.showLobby();
     if (!solo) this.hb = setInterval(() => { this.say('hb'); if (performance.now() - this.heard > 12000 && !this.over) { toast('La connexion entre vous a été perdue.'); this.stop(); this.sid = null; this.showLobby(); } }, 2500);
-    if (this.g.aide) { const help = h(`<div class="aide">${this.g.aide}</div>`); hud.append(help); setTimeout(() => help.remove(), 8000); }
+    if (this.g.aide) { const help = h(`<div class="aide">${this.g.aide}</div>`); $('.hud', this.el).append(help); setTimeout(() => help.remove(), 8000); }
     if (this.g.direct) return play.start?.();
     let n = 3; const step = () => { if (this.play_ !== play) return; if (n) { this.shout(String(n)); sfx('bip'); n--; this.cd = setTimeout(step, 800); } else { this.shout('Go !'); sfx('go'); play.start?.(); } }; step();
+  }
+  /** prépare l'écran, les échanges et la scène du jeu en cours */
+  monter() {
+    const { app, s, el, sid, seed, solo } = this; $('.voile', el)?.remove(); $('.scenej', el).replaceWith(h('<div class="scenej"></div>')); const hud = $('.hud', el); hud.innerHTML = `<div class="hautj"><div class="row" data-g></div><button class="jeton quit" aria-label="Quitter le jeu">${ic('x')}</button></div>`;
+    $('.quit', hud).onclick = () => { if (this.solo) { this.stop(); this.sid = null; this.solo = this.over = false; this.mode ? this.bye() : this.showLobby(); } else this.bye(); };
+    const net = { send: (y, v) => { if (!solo) s.emit('jm', { s: sid, y, v }); }, on: (y, f) => { if (!this.on.has(y)) this.on.set(y, []); this.on.get(y).push(f); }, state: (v) => { if (!solo) s.state({ s: sid, v }); }, onState: (f) => { this.stateFn = f; } };
+    const ctx = { app, hud, top: $('[data-g]', hud), host: $('.scenej', el), me: s.me, other: s.other, look: (w) => app.look(w), name: (w) => app.name(w), seed, rng: rng(seed), solo, isHost: this.host, net, room: this, finish: (r) => this.end(r), shout: (t, small) => this.shout(t, small) };
+    let play; try { play = this.g.create(ctx); } catch (e) { console.error(e); toast('Ce jeu n’a pas pu s’ouvrir sur cet appareil.'); this.stop(); return null; }
+    this.play_ = play; if (play.view && !stage.show(play.view, ctx.host)) { toast('La 3D n’est pas disponible sur cet appareil.'); this.stop(); return null; }
+    return play;
   }
   shout(t, small) { const hud = $('.hud', this.el); if (!hud) return; $('.annonce', hud)?.remove(); const a = h(`<div class="annonce ${small ? 'p' : ''}"></div>`); a.textContent = t; hud.append(a); setTimeout(() => a.remove(), small ? 1500 : 780); }
   /** r : {gagnant: 'a'|'b'|null, points: {a, b}} ou {equipe: true, total, etoiles} */

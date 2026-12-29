@@ -19,7 +19,7 @@ function create(c) {
   const g = new THREE.Mesh(new THREE.CircleGeometry(46, 40), new THREE.MeshStandardMaterial({ color: '#f3f9ff', roughness: .9 })); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; scene.add(g);
   const ice = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshStandardMaterial({ color: '#dcf0ff', roughness: .35 })); ice.rotation.x = -Math.PI / 2; ice.scale.set(W + 1.4, H + 1.4, 1); ice.position.y = .006; ice.receiveShadow = true; scene.add(ice);
   for (const [n, x, z, , a] of COVER) scene.add(prop(n, x, 0, z, n === 'pine' ? 1.25 : n === 'snowman' ? 1.15 : 1, a));
-  const R = c.rng, tr = []; for (let i = 0; i < 60; i++) { const a = i / 60 * 6.283 + R() * .1, d = 1.18 + R() * .75; tr.push([Math.cos(a) * W * d * 1.05, 0, Math.sin(a) * H * d * 1.25, 1 + R() * .9, R() * 6]); } scene.add(many('pine', tr));
+  const R = c.rng, tr = []; for (let i = 0; i < 60; i++) { const a = i / 60 * 6.283 + R() * .1, d = 1.18 + R() * .75; tr.push([Math.cos(a) * W * d * 1.05, 0, Math.sin(a) * H * d * 1.25, 1 + R() * .9, R() * 6]); } scene.add(many('pine_loin', tr));
   scene.add(prop('igloo', -W - 1.5, 0, -H - .8, 1.6, .7), prop('house', W + 1.2, 0, -H - 1.6, 2, -.5)); scene.add(...[[-W - 1.1, 1.6], [W + 1.3, .4], [1.5, -H - 1.3], [-3, -H - 1.2]].map(([x, z], i) => prop('penguin', x, 0, z, .95, Math.atan2(-x, -z) + i * .2)));
   const flakes = snowfall(240, [24, 11, 20]); scene.add(flakes);
   const puff = new Burst(scene, 'ball', 110), hrt = new Burst(scene, 'heart', 40), stars = new Burst(scene, 'star', 30);

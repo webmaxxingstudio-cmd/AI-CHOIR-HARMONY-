@@ -13,12 +13,13 @@ class Stage {
     r.toneMapping = THREE.NeutralToneMapping; r.setClearColor(0, 0);
     this.canvas = r.domElement; this.canvas.className = 'toile'; this.canvas.setAttribute('aria-hidden', 'true');
     this.canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
-    this.ro = new ResizeObserver(() => this.fit());
+    this.ro = new ResizeObserver(() => this.fit()); this.vu = true;
+    this.io = new IntersectionObserver((l) => { const e = l.at(-1); if (e.target === this.host) this.vu = e.isIntersecting; });
     this.clock = performance.now();
     const loop = (now) => {
       requestAnimationFrame(loop);
       const raw = now - this.clock; this.clock = now;
-      if (!this.active || !this.host?.isConnected || document.hidden) return;
+      if (!this.active || !this.host?.isConnected || document.hidden || !this.vu) return;
       const dt = Math.min(raw, 100) / 1000;
       this.tune(raw);
       try { this.active.update?.(dt, now / 1000); } catch (e) { if (!this.active.broken) { this.active.broken = true; console.error(e); } }
@@ -37,7 +38,7 @@ class Stage {
     if (!this.init()) return false;
     if (this.active && this.active !== view) this.active.hidden?.();
     this.active = view;
-    if (this.host !== host || this.canvas.parentNode !== host) { if (this.host) this.ro.unobserve(this.host); this.host = host; host.prepend(this.canvas); this.ro.observe(host); }
+    if (this.host !== host || this.canvas.parentNode !== host) { if (this.host) { this.ro.unobserve(this.host); this.io.unobserve(this.host); } this.host = host; this.vu = true; host.prepend(this.canvas); this.ro.observe(host); this.io.observe(host); }
     this.fit(true);
     return true;
   }
@@ -52,6 +53,17 @@ class Stage {
     this.renderer.setPixelRatio(pr); this.renderer.setSize(w, h);
     const c = this.active?.camera;
     if (c) { if (c.isPerspectiveCamera) c.aspect = w / h; this.active.resize?.(w, h); c.updateProjectionMatrix(); }
+  }
+  /** planche de petites photos rendue d'un coup : dessine(i) prépare la scène du dessin i */
+  planche(n, cols, size, scene, camera, dessine) {
+    if (!this.init()) return '';
+    const r = this.renderer, pr = r.getPixelRatio(), sz = r.getSize(new THREE.Vector2()), sh = r.shadowMap.enabled, rows = Math.ceil(n / cols);
+    r.setPixelRatio(1); r.setSize(cols * size, rows * size, false); r.shadowMap.enabled = false; r.setScissorTest(true); r.toneMappingExposure = 1; camera.aspect = 1;
+    for (let i = 0; i < n; i++) { dessine(i); camera.updateProjectionMatrix(); const x = (i % cols) * size, y = (rows - 1 - Math.floor(i / cols)) * size; r.setViewport(x, y, size, size); r.setScissor(x, y, size, size); r.render(scene, camera); }
+    const u = r.domElement.toDataURL('image/png');
+    r.setScissorTest(false); r.shadowMap.enabled = sh; r.setPixelRatio(pr); r.setSize(sz.x || 1, sz.y || 1, false); r.setViewport(0, 0, sz.x || 1, sz.y || 1);
+    if (this.active) { this.fit(true); r.toneMappingExposure = this.active.exposure || 1; r.render(this.active.scene, this.active.camera); }
+    return u;
   }
   /** photo d'une petite scène, pour les autocollants et les vignettes */
   snap(scene, camera, w, h) {

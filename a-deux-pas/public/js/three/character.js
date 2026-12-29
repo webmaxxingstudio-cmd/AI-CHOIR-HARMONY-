@@ -4,20 +4,24 @@ import { part, clay, clayOf } from './models.js';
 import { Face } from './faces.js';
 
 export const SKINS = ['#ffe9da', '#ffdcc2', '#f9c9a4', '#e3a878', '#c0845a', '#96613f', '#6e4530'];
-export const HAIR_COLORS = ['#2b2130', '#553425', '#8a5230', '#c98a4b', '#f0c871', '#d9602f', '#b9b4c4', '#ff8fb0', '#6d7bff', '#4fc4b0'];
-export const CLOTHES = ['#ff5d73', '#ff9b5c', '#ffd04f', '#63c98a', '#3fb8c9', '#4f8dff', '#8d6bff', '#ff9ccb', '#fff6ea', '#3a3f63'];
-export const EYES = ['#7a4a2b', '#3f7fd9', '#3f9c62', '#8a6bd0', '#8f8478'];
-export const HAIRS = [['court', 'Court'], ['pics', 'En pétard'], ['boucles', 'Bouclé'], ['afro', 'Afro'], ['carre', 'Carré'], ['longs', 'Longs'], ['chignon', 'Chignon'], ['queue', 'Queue de cheval'], ['couettes', 'Couettes'], ['tresses', 'Tresses'], ['', 'Sans']];
+export const HAIR_COLORS = ['#2b2130', '#2a201e', '#3f2b22', '#553425', '#8a5230', '#c98a4b', '#f0c871', '#d9602f', '#b9b4c4', '#ff8fb0', '#6d7bff', '#4fc4b0'];
+export const CLOTHES = ['#ff5d73', '#ff9b5c', '#ffd04f', '#63c98a', '#3fb8c9', '#4f8dff', '#8d6bff', '#ff9ccb', '#a9cdec', '#fff6ea', '#3a3f63', '#29242f'];
+export const EYES = ['#7a4a2b', '#4a3024', '#3f7fd9', '#3f9c62', '#8a6bd0', '#8f8478'];
+export const HAIRS = [['court', 'Court'], ['pics', 'En pétard'], ['boucles', 'Bouclé'], ['afro', 'Afro'], ['carre', 'Carré'], ['ondules', 'Ondulés'], ['longs', 'Longs à frange'], ['lisses', 'Longs et lisses'], ['chignon', 'Chignon'], ['queue', 'Queue de cheval'], ['couettes', 'Couettes'], ['tresses', 'Tresses'], ['', 'Sans']];
 export const HATS = [['', 'Rien'], ['bonnet', 'Bonnet'], ['beret', 'Béret'], ['casquette', 'Casquette'], ['chat', 'Oreilles de chat'], ['lapin', 'Oreilles de lapin'], ['grenouille', 'Capuche grenouille'], ['fleurs', 'Couronne de fleurs'], ['couronne', 'Couronne']];
 
-export const DEFAULT_LOOKS = {
-  a: { skin: '#ffdcc2', hair: 'carre', hairColor: '#8a5230', top: '#ff5d73', bottom: '#fff6ea', shoes: '#ffd04f', hat: '', hatColor: '#ffd04f', glasses: '', beard: false, lash: true, eyes: '#7a4a2b', heart: true },
-  b: { skin: '#f9c9a4', hair: 'court', hairColor: '#2b2130', top: '#4f8dff', bottom: '#3a3f63', shoes: '#fff6ea', hat: '', hatColor: '#ff5d73', glasses: '', beard: false, lash: false, eyes: '#7a4a2b', heart: true },
-};
+const BASE = { skin: '#ffdcc2', hair: 'carre', hairColor: '#8a5230', top: '#ff5d73', cut: '', bottom: '#fff6ea', shoes: '#ffd04f', hat: '', hatColor: '#ffd04f', glasses: '', beard: false, lash: false, eyes: '#7a4a2b', heart: false };
+// Deux personnages prêts à l'emploi, proposés dans l'atelier
+export const READY = [
+  { skin: '#e3a878', hair: 'lisses', hairColor: '#2a201e', top: '#29242f', cut: 'dosnu', bottom: '#4a6fa5', shoes: '#fff6ea', hat: '', hatColor: '#ff9ccb', glasses: '', beard: false, lash: false, liner: true, lips: true, hoops: true, stud: true, eyes: '#4a3024', heart: false },
+  { skin: '#ffdcc2', hair: 'ondules', hairColor: '#3f2b22', top: '#a9cdec', cut: 'maille', bottom: '#3a3f63', shoes: '#fff6ea', hat: '', hatColor: '#4f8dff', glasses: '', beard: false, stubble: true, brows: true, moles: true, lash: false, eyes: '#7a4a2b', heart: false },
+];
+export const DEFAULT_LOOKS = { a: READY[0], b: READY[1] };
+export const CUTS = [['', 'Pull'], ['maille', 'Grosse maille'], ['dosnu', 'Dos-nu']];
 
 export function randomLook() {
   const r = (a) => a[Math.floor(Math.random() * a.length)];
-  return { skin: r(SKINS), hair: r(HAIRS.slice(0, 10))[0], hairColor: r(HAIR_COLORS), top: r(CLOTHES), bottom: r(CLOTHES), shoes: r(CLOTHES), hat: Math.random() < .5 ? r(HATS)[0] : '', hatColor: r(CLOTHES), glasses: Math.random() < .2 ? 'rondes' : '', beard: Math.random() < .12, lash: Math.random() < .5, eyes: r(EYES), heart: Math.random() < .7 };
+  return { skin: r(SKINS), hair: r(HAIRS.slice(0, -1))[0], hairColor: r(HAIR_COLORS), top: r(CLOTHES), bottom: r(CLOTHES), shoes: r(CLOTHES), hat: Math.random() < .5 ? r(HATS)[0] : '', hatColor: r(CLOTHES), glasses: Math.random() < .2 ? 'rondes' : '', beard: Math.random() < .12, lash: Math.random() < .5, eyes: r(EYES), heart: Math.random() < .7, cut: r(CUTS)[0], hoops: Math.random() < .25, stubble: Math.random() < .12 };
 }
 
 const K = ['y', 'x', 'z', 'rx', 'ry', 'rz', 'hx', 'hy', 'hz', 'lx', 'lz', 'mx', 'mz', 'gx', 'dx', 'gz', 'dz', 'sq', 'bx'];
@@ -67,7 +71,7 @@ export class Character {
     const key = JSON.stringify(look);
     if (key === this.key) return;
     this.key = key;
-    this.look = look = { ...DEFAULT_LOOKS.a, ...look };
+    this.look = look = { ...BASE, ...look };
     const keep = this.face?.base;
     for (const c of [...this.g.children]) this.g.remove(c);
     this.face?.tex.dispose();
@@ -76,19 +80,21 @@ export class Character {
     const body = this.body = grp(this.g, 0, .26, 0);
     body.add(part('hips', bot));
     const chest = this.chest = grp(body, 0, .02, 0);
-    chest.add(part('torso', top));
-    if (look.heart) chest.add(part('badge', clayOf('#ffffff'), false));
-    const limb = (x, side) => { const a = grp(chest, x, .335, 0); a.add(part('arm', top), part('hand', skin)); if (side) a.scale.x = -1; return a; };
+    const cut = look.cut === 'dosnu' || look.cut === 'maille' ? look.cut : '';
+    if (cut === 'dosnu') chest.add(part('torso_nu', skin)); chest.add(part(cut ? 'torso_' + cut : 'torso', top));
+    if (look.heart && !cut) chest.add(part('badge', clayOf('#ffffff'), false));
+    const limb = (x, side) => { const a = grp(chest, x, .335, 0); a.add(cut === 'dosnu' ? part('arm_nu', skin) : part(cut ? 'arm_maille' : 'arm', top), part('hand', skin)); if (side) a.scale.x = -1; return a; };
     this.armR = limb(-.185, true); this.armL = limb(.185, false);        // droite/gauche du personnage vu de face
     this.legL = grp(this.g, .115, .26, 0); this.legR = grp(this.g, -.115, .26, 0);
     for (const l of [this.legL, this.legR]) l.add(part('leg', bot), part('shoe', sh));
     const head = this.head = grp(chest, 0, .42, 0);
     head.add(part('head', skin));
     const f = part('face'); head.add(f);
-    this.face = new Face(f, 'human', { iris: look.eyes, lash: look.lash, brow: shade(look.hair ? look.hairColor : '#553425', -.12) });
+    this.face = new Face(f, 'human', { iris: look.eyes, lash: look.lash, liner: look.liner, lips: look.lips, stub: look.stubble ? look.hairColor : '', big: look.brows, moles: look.moles, brow: shade(look.hair ? look.hairColor : '#553425', -.12) });
     if (keep) this.face.set(keep);
     let hair = look.hair;
     if (['bonnet', 'beret', 'casquette', 'grenouille', 'couronne'].includes(look.hat) && (hair === 'pics' || hair === 'court')) hair = 'sous';
+    if (['bonnet', 'beret', 'casquette', 'grenouille', 'couronne'].includes(look.hat) && look.hair === 'ondules') hair = 'ondsous';
     if (hair) {
       const h = part('hair_' + hair, hc); head.add(h);
       if (look.hat === 'grenouille') h.scale.set(.93, .95, .96);
@@ -97,11 +103,13 @@ export class Character {
     if (look.hat) {
       const own = ['grenouille', 'fleurs', 'couronne'].includes(look.hat);
       const h = part('hat_' + look.hat, own ? clayOf('#ffffff') : clayOf(look.hatColor)); head.add(h);
-      const wide = hair === 'afro' || hair === 'boucles';
+      const wide = hair === 'afro' || hair === 'boucles' || hair === 'ondsous';
       if (wide && look.hat !== 'grenouille') { h.scale.set(1.13, 1.06, 1.13); h.position.y = hair === 'afro' ? .09 : .02; }
       else if (hair) h.scale.setScalar(1.03);
     }
     if (look.glasses) head.add(glasses(look.glasses));
+    if (look.hoops) head.add(...hoops());
+    if (look.stud) { const o = new THREE.Mesh(bead ||= share(new THREE.SphereGeometry(.013, 12, 8)), metal('#f4f6ff')); o.position.set(-.034, .316, .432); head.add(o); }
   }
   mood(name) { this.face.set(name); return this; }
   play(pose, face, dur) {
@@ -136,6 +144,10 @@ export class Character {
 
 export function shade(hex, d) { const c = new THREE.Color(hex), h = {}; c.getHSL(h); return '#' + c.setHSL(h.h, h.s, Math.max(.05, Math.min(.95, h.l + d))).getHexString(); }
 
+const share = (g) => Object.assign(g, { userData: { shared: true } });
+const metal = (c) => clayOf(c, { vertex: false, roughness: .22, metalness: .35, rim: .8 });
+let hoop, bead;
+function hoops() { hoop ||= share(new THREE.TorusGeometry(.082, .0115, 10, 32)); return [-1, 1].map((s) => { const m = new THREE.Mesh(hoop, metal('#ffd98a')); m.position.set(s * .505, .175, .10); m.rotation.y = s * .95; m.castShadow = true; return m; }); }
 let ring, bar;
 function glasses(kind) {
   const g = new THREE.Group(), m = kind === 'soleil' ? clayOf('#2b2350', { vertex: false, roughness: .25 }) : clayOf('#3a2f4d', { vertex: false, roughness: .35 });

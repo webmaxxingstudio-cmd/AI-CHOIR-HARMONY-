@@ -51,6 +51,22 @@ add('hand', hand, (-.1, -.42, -.1), (.1, -.2, .13), .009, 420, U(hand, arm, k=0)
 add('leg', leg, (-.13, -.27, -.13), (.13, .13, .13), .012, 420)
 add('shoe', shoe, (-.14, -.3, -.16), (.14, -.05, .22), .01, 600, U(shoe, leg, k=0))
 
+
+# ── autres hauts : dos-nu et grosse maille ──
+halter = U(I(I(grow(torso0, .012), U(plane((0, .30, 0), (0, 1, 0)), I(plane((.155, .30, 0), (.62, .5, 0)), plane((-.155, .30, 0), (-.62, .5, 0)), .01), k=.02), .015), plane((0, .40, 0), (0, 1, 0)), .015),
+           tor((0, .065, 0), .205, .030, flat=.9), k=.015)
+halter = S(halter, plane((0, .035, 0), (0, 1, 0)), .02)
+nu = S(U(torso0, cap((0, .30, 0), (0, .44, 0), .11), k=.05), plane((0, .06, 0), (0, 1, 0)), .02)
+ribs = lambda n, a: lambda P: a * np.sin(np.arctan2(P[:, 0], P[:, 2]) * n)
+maille = S(U(bump(grow(torso0, .014), ribs(22, .0075)), bump(tor((0, .07, 0), .215, .046, flat=.95), ribs(30, .006)), bump(tor((0, .425, 0), .135, .058), ribs(22, .006)), k=.018), plane((0, .03, 0), (0, 1, 0)), .02)
+manche = U(bump(cap((0, 0, 0), (0, -.19, 0), .082, .096), ribs(11, .006)), bump(tor((0, -.232, 0), .062, .038), ribs(13, .005)), k=.018)
+bras = cap((0, .01, 0), (0, -.25, 0), .070, .066)
+add('torso_dosnu', halter, (-.33, 0, -.3), (.33, .52, .3), .012, 1300, U(torso, move(head0, (0, .44, 0)), k=.02))
+add('torso_nu', nu, (-.33, 0, -.3), (.33, .60, .3), .012, 900, U(torso, move(head0, (0, .44, 0)), k=.02))
+add('torso_maille', maille, (-.36, 0, -.34), (.36, .54, .34), .0085, 7000, U(torso, move(head0, (0, .44, 0)), k=.02))
+add('arm_maille', manche, (-.14, -.31, -.14), (.14, .12, .14), .0075, 2600)
+add('arm_nu', bras, (-.12, -.34, -.12), (.12, .1, .12), .011, 420)
+
 # ───────────────────────── Coiffures ─────────────────────────
 scalp = ell((0, .47, -.035), (.505, .435, .465))
 face_cut = ell((0, .27, .46), (.415, .37, .40))
@@ -107,11 +123,40 @@ boucles = U(I(base, below(.24), .05), *[ell(p, .125 + .02 * np.sin(i * 7.3)) for
 afro = S(S(ell((0, .60, -.08), (.66, .56, .58)), ell((0, .25, .50), (.43, .37, .46)), .05), mir(ell((.52, .2, .1), (.17, .2, .2))), .05)
 afro = bump(I(afro, below(.16), .08), lambda P: .014 * np.sin(P[:, 0] * 48) * np.sin(P[:, 1] * 48 + 1) * np.sin(P[:, 2] * 48))
 tresses = U(base_hi, mir(lock((.03, .84, .26), (.36, .58, .28), .09, .045)), mir(U(*[ell((.45 + .02 * np.sin(i), .30 - i * .105, .06 + .02 * i), (.085 - .006 * i, .078, .08 - .006 * i)) for i in range(6)], k=.02)), k=.04)
+# longs et lisses, raie au milieu, front dégagé
+part_cut = ell((.03, .31, .47), (.385, .45, .40))
+cape = I(U(ell((0, .30, -.17), (.50, .60, .36)), cap((0, .10, -.27), (0, -.40, -.25), .36, .33), k=.12), plane((0, -.34, 0), (0, -1, 0)), .05)
+cape = S(cape, plane((0, .10, -.06), (0, -.25, -1)), .05)                      # tout ce qui pend reste derrière les bras
+lisses = U(S(I(ell((0, .37, -.05), (.52, .545, .485)), below(.10), .06), part_cut, .05), cape,
+           path([(.04, .86, .19), (.23, .79, .275), (.385, .62, .26), (.445, .42, .19), (.45, .18, .16), (.42, -.04, .16), (.385, -.24, .18), (.365, -.38, .19)], [.03, .05, .06, .08, .10, .10, .085, .035], k=.09), ell((.47, .36, -.02), (.085, .16, .14)),
+           path([(.02, .86, .19), (-.20, .79, .275), (-.385, .64, .24), (-.46, .52, .11), (-.47, .40, -.06), (-.42, .20, -.20)], [.03, .05, .06, .065, .07, .08], k=.09), k=.08)
+lisses = S(lisses, ell((-.50, .27, .05), (.12, .14, .115)), .03)               # une oreille dégagée
+lisses = S(lisses, move(torso0, (0, -.47, .0), s=1.02), .02)
+lisses = S(lisses, ell((.03, .97, .10), (.010, .04, .40)), .03)
+# ondulés en bataille : grosses mèches souples et boucles sur le front
+def curl(a, r, turn=1.0, r1=.075, z=.0, start=0.0, n=6):
+    """une mèche en virgule"""
+    t = start + np.linspace(0, 1, n) * np.pi * 1.35 * turn
+    pts = [(a[0] + r * (np.cos(q) - np.cos(start)), a[1] + r * (np.sin(q) - np.sin(start)), a[2] + z * i / n) for i, q in enumerate(t)]
+    return path(pts, np.linspace(r1, r1 * .32, n), k=.03)
+vague = [ell(p, (.15 + .025 * np.sin(i * 5.1), .13 + .02 * np.cos(i * 3.7), .15)) for i, p in enumerate(scalp_pts(46, 0, .30))]
+ondules = U(I(base, below(.22), .05), *vague,
+            curl((-.30, .80, .33), .13, 1.0, .085, .09, 2.2), curl((-.05, .84, .36), .13, 1.0, .085, .07, 2.4), curl((.17, .83, .36), -.13, -1.0, .085, .06, -2.3 + np.pi * 0),
+            curl((.33, .78, .28), -.13, -1.0, .08, .05, -2.0),
+            mir(curl((.46, .62, .10), .10, -1.1, .075, .02, 1.3)), mir(curl((.47, .42, -.02), .10, -1.0, .07, .03, 1.2)), mir(curl((.42, .30, -.18), .09, -1.0, .06, .0, 1.1)),
+            curl((-.16, .80, .37), .10, .9, .06, .10, 2.6), curl((.05, .82, .38), .10, 1.0, .06, .09, 2.7), curl((.27, .74, .35), -.10, -.95, .055, .08, -2.2),
+            mir(path([(.40, .30, -.20), (.47, .20, -.20), (.53, .19, -.14), (.55, .24, -.08)], [.09, .07, .045, .015], k=.03)),
+            path([(-.05, .90, -.05), (-.14, .98, .05), (-.24, .955, .13)], [.10, .065, .02]), path([(.10, .90, -.05), (.20, .985, .02), (.31, .94, .09)], [.10, .065, .02]),
+            path([(-.22, .72, .38), (-.20, .61, .435), (-.12, .565, .455), (-.05, .60, .46)], [.075, .06, .042, .016], k=.03), path([(.10, .74, .38), (.09, .63, .44), (.155, .575, .45), (.22, .60, .445)], [.07, .055, .04, .016], k=.03), path([(.31, .70, .33), (.345, .57, .345), (.40, .52, .31), (.45, .55, .27)], [.07, .055, .04, .016], k=.03), path([(-.33, .70, .30), (-.375, .56, .31), (-.43, .53, .27)], [.07, .05, .018], k=.03),
+            ell((0, .30, -.30), (.38, .20, .18)), k=.045)
+ondules = bump(ondules, lambda P: .008 * np.sin(np.arctan2(P[:, 0], P[:, 2] + .02) * 17 + np.sin(P[:, 1] * 15) * 1.6))
+# le même, aplati sur le dessus, pour porter un chapeau
+ondsous = I(ondules, ell((0, .44, 0), (.62, .47, .60)), .04)
 hair_lo, hair_hi = (-.9, -.5, -.95), (.9, 1.25, .75)
 HAIRS = dict(court=(court, 13), sous=(sous, 13), carre=(carre, 16), longs=(longs, 16), chignon=(chignon, 15), couettes=(couettes, 12),
-             queue=(queue, 14), pics=(pics, 0), boucles=(boucles, 0), afro=(afro, 0), tresses=(tresses, 14))
+             queue=(queue, 14), pics=(pics, 0), boucles=(boucles, 0), afro=(afro, 0), tresses=(tresses, 14), lisses=(lisses, 18), ondules=(ondules, 0), ondsous=(ondsous, 0))
 for n, (f, st) in HAIRS.items():
-    add('hair_' + n, bump(f, strands(st)) if st else f, hair_lo, hair_hi, .017, 4200 if n in ('boucles', 'afro') else 3000,
+    add('hair_' + n, bump(f, strands(st)) if st else f, hair_lo, hair_hi, .017, 5200 if n in ('ondules', 'lisses') else 4200 if n in ('boucles', 'afro') else 3000,
         U(f, head0, move(torso0, (0, -.44, 0)), k=0))
 barbe = S(S(I(I(grow(head0, .035), plane((0, .30, 0), (0, 1, 0)), .05), plane((0, 0, -.12), (0, 0, -1)), .06),
             ell((0, .245, .42), (.13, .05, .16)), .03), ell((0, .42, .36), (.26, .17, .3)), .05)
@@ -314,3 +359,6 @@ _ball = SHAPES['balloon']['f']
 add('balloon', U(paint(_ball, lambda P: (-np.sin(np.arctan2(P[:, 0], P[:, 2]) * 5) * .1, None), '#ffe3b8', .01), box((0, .10, 0), (.16, .12, .16), .04, '#b98252'), *[cap((sx * .14, .2, sz * .14), (sx * .16, .5, sz * .16), .012, None, '#8a5a3c') for sx in (-1, 1) for sz in (-1, 1)], k=.004), (-.72, -.05, -.72), (.72, 1.9, .72), .028, 1900)
 add('pillow', bump(U(box((0, 0, 0), (.24, .17, .075), .07, '#ffffff'), k=0), lambda P: .035 * np.cos(np.clip(P[:, 0] / .26, -1, 1) * 1.57) * np.cos(np.clip(P[:, 1] / .19, -1, 1) * 1.57)), (-.3, -.24, -.17), (.3, .24, .17), .016, 500)
 add('fort', bump(S(box((0, .28, 0), (.75, .34, .20), .12, '#f2fbff'), plane((0, 0, 0), (0, 1, 0)), .01), lambda P: .02 * np.sin(P[:, 0] * 11 + (np.floor(P[:, 1] / .21) % 2) * 1.5)), (-.85, -.03, -.3), (.85, .7, .3), .026, 900)
+# versions légères : petits arbres de la planète, forêts au loin, nuages
+for _n, _t in (('cloud', 260), ('pine', 420), ('sapin', 170), ('tree', 200), ('cherry', 200)):
+    SHAPES[_n + '_loin'] = {**SHAPES[_n], 'tris': _t}

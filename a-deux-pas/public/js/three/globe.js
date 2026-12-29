@@ -97,10 +97,10 @@ export class Globe {
       im.count = k; im.castShadow = true; im.receiveShadow = true; s.add(im);
     };
     const dry = (a, o) => (a > 13 && a < 34 && o > -17 && o < 60) || (a < -18 && o > 115 && o < 148);
-    add('sapin', 90, (a) => a > 48 && a < 68, .10); add('tree', 90, (a, o) => a < 50 && a > -40 && !dry(a, o), .095); add('cherry', 14, (a, o) => a > 30 && a < 46 && o > 105 && o < 145, .09); add('crystal', 22, (a) => a < -66 || a > 74, .13);
+    add('sapin_loin', 90, (a) => a > 48 && a < 68, .10); add('tree_loin', 90, (a, o) => a < 50 && a > -40 && !dry(a, o), .095); add('cherry_loin', 14, (a, o) => a > 30 && a < 46 && o > 105 && o < 145, .09); add('crystal', 22, (a) => a < -66 || a > 74, .13);
     this.clouds = new THREE.Group(); s.add(this.clouds);
     const cm = clayOf('#ffffff', { rim: .2, transparent: true, opacity: .93 });
-    for (let i = 0; i < 13; i++) { const c = part('cloud', cm); const u = place(Math.random() * 120 - 60, i * 27.7 + Math.random() * 15); c.position.copy(u).multiplyScalar(R * (1.13 + Math.random() * .07)); stand(c, u, new V(0, 1, .1)); c.rotateY(Math.PI / 2 * (Math.random() - .5)); c.userData.s = .16 + Math.random() * .12; c.castShadow = i % 2 === 0; this.clouds.add(c); }
+    for (let i = 0; i < 13; i++) { const c = part('cloud_loin', cm); const u = place(Math.random() * 120 - 60, i * 27.7 + Math.random() * 15); c.position.copy(u).multiplyScalar(R * (1.13 + Math.random() * .07)); stand(c, u, new V(0, 1, .1)); c.rotateY(Math.PI / 2 * (Math.random() - .5)); c.userData.s = .16 + Math.random() * .12; c.castShadow = i % 2 === 0; this.clouds.add(c); }
     // étoiles
     const n = 420, sp = new Float32Array(n * 3); for (let i = 0; i < n; i++) { v.randomDirection().multiplyScalar(24); sp.set([v.x, v.y, v.z], i * 3); }
     const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
@@ -159,7 +159,7 @@ export class Globe {
     const up = this.has2 && !this.together ? R + 1.6 + .2 * this.th : R + 1.5, low = Math.min(R * .35, Math.cos(half) * (R + .1) - .75), tall = up - low;
     const tilt = .30 + this.pitch, dir = this.N.clone().multiplyScalar(Math.cos(tilt)).addScaledVector(this.M, Math.sin(tilt)).applyAxisAngle(this.M, this.yaw);
     this.camera.up.copy(this.M);
-    this.target = this.M.clone().multiplyScalar((up + low) / 2 + (asp < 1.2 && this.has2 && !this.together ? .22 : 0));
+    this.target = this.M.clone().multiplyScalar((up + low) / 2 + (asp < 1.2 && this.has2 && !this.together ? (h < 400 ? .34 : .22) : 0));
     frame(this.camera, this.target, dir, wide, tall, asp);
     const L = this.L.sun; L.position.copy(this.target).addScaledVector(this.M, 5).addScaledVector(this.N, 4).addScaledVector(new V().crossVectors(this.M, this.N), -2.5); L.target.position.copy(this.target);
     this.L.hemi.position.copy(this.M);

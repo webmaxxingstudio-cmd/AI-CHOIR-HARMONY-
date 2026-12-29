@@ -42,13 +42,16 @@ function eye(g, x, y, rx, ry, iris, look = [0, 0]) {
 
 /** d : géométrie du visage (yeux, bouche, joues) en pixels de la case */
 function face(g, f, d, o) {
-  const { ex, ey, rx, ry, my, cx, cy, cr, mw } = d, X = CW / 2, ink = '#4a2b3f', w = d.lw;
+  const { ex, ey, rx, ry, my, cx, cy, cr, mw } = d, X = CW / 2, ink = o.lips ? '#c8456a' : '#4a2b3f', w = d.lw * (o.lips ? 1.15 : 1);
   const both = (fn) => [-1, 1].forEach((s) => fn(X + s * ex, s));
   const arc = (up) => both((x) => line(g, w * 1.25, '#2a1f3d', x - rx * 1.05, ey + up * ry * .3, x, ey - up * ry * .85, x + rx * 1.05, ey + up * ry * .3));
   const cheeks = (a = .5, k = 1) => both((x, s) => { const px = X + s * cx, gr = g.createRadialGradient(px, cy, 0, px, cy, cr * k); gr.addColorStop(0, `rgba(255,92,120,${a})`); gr.addColorStop(.55, `rgba(255,92,120,${a * .6})`); gr.addColorStop(1, 'rgba(255,92,120,0)'); g.fillStyle = gr; g.save(); g.translate(0, cy); g.scale(1, .72); g.translate(0, -cy); g.fillRect(px - cr * k, cy - cr * k, cr * 2 * k, cr * 2 * k); g.restore(); });
-  const eyes = (k = 1, look) => { both((x) => eye(g, x, ey, rx * k, ry * k, o.iris, look)); if (o.lash) both((x, s) => { line(g, w, '#2a1f3d', x + s * rx * .75 * k, ey - ry * .72 * k, x + s * rx * 1.55 * k, ey - ry * 1.12 * k); line(g, w, '#2a1f3d', x + s * rx * .95 * k, ey - ry * .38 * k, x + s * rx * 1.7 * k, ey - ry * .62 * k); }); };
-  const lash = () => o.lash && both((x, s) => line(g, w, '#2a1f3d', x + s * rx * .95, ey, x + s * rx * 1.6, ey - ry * .3));
-  const brow = (dy, tilt) => o.brow && both((x, s) => line(g, w * 1.15, o.brow, x - s * rx * .9, ey - ry * 1.55 + dy + tilt, x, ey - ry * 1.78 + dy, x + s * rx * .9, ey - ry * 1.5 + dy - tilt));
+  const eyes = (k = 1, look) => { both((x) => eye(g, x, ey, rx * k, ry * k, o.iris, look)); if (o.liner) both((x, s) => { g.beginPath(); g.fillStyle = '#1d1526'; g.moveTo(x - s * rx * .95 * k, ey - ry * .5 * k); g.quadraticCurveTo(x, ey - ry * 1.32 * k, x + s * rx * 1.0 * k, ey - ry * .62 * k); g.quadraticCurveTo(x + s * rx * 1.4 * k, ey - ry * .72 * k, x + s * rx * 1.95 * k, ey - ry * 1.12 * k); g.quadraticCurveTo(x + s * rx * 1.45 * k, ey - ry * .30 * k, x + s * rx * .92 * k, ey - ry * .16 * k); g.quadraticCurveTo(x, ey - ry * 1.08 * k, x - s * rx * .95 * k, ey - ry * .5 * k); g.fill(); }); if (o.lash) both((x, s) => { line(g, w, '#2a1f3d', x + s * rx * .75 * k, ey - ry * .72 * k, x + s * rx * 1.55 * k, ey - ry * 1.12 * k); line(g, w, '#2a1f3d', x + s * rx * .95 * k, ey - ry * .38 * k, x + s * rx * 1.7 * k, ey - ry * .62 * k); }); };
+  // eye-liner, bouche rosée, barbe de trois jours, sourcils épais, grains de beauté
+  const extra = () => { if (o.stub) stubble(g, X, my, mw, o.stub, f); if (o.moles) { ell(g, X - 62, my - 6, 2.6, 2.6, '#7a4a3a99'); ell(g, X + 44, my - 20, 2.1, 2.1, '#7a4a3a88'); ell(g, X - 38, my + 24, 2.3, 2.3, '#7a4a3a88'); } };
+  extra();
+  const lash = () => (o.lash || o.liner) && both((x, s) => line(g, w, '#2a1f3d', x + s * rx * .95, ey, x + s * rx * 1.6, ey - ry * .3));
+  const brow = (dy, tilt) => o.brow && both((x, s) => line(g, w * (o.big ? 2.1 : 1.15), o.brow, x - s * rx * .9, ey - ry * 1.55 + dy + tilt, x, ey - ry * 1.78 + dy, x + s * rx * .9, ey - ry * 1.5 + dy - tilt));
   const smile = (k = 1, dy = 0) => line(g, w, ink, X - mw * k, my + dy, X, my + mw * .85 * k + dy, X + mw * k, my + dy);
   const open = (k = 1, col = '#a8324a') => { g.save(); g.beginPath(); g.moveTo(X - mw * k, my); g.quadraticCurveTo(X, my - mw * .16, X + mw * k, my); g.quadraticCurveTo(X + mw * .8 * k, my + mw * 1.5 * k, X, my + mw * 1.5 * k); g.quadraticCurveTo(X - mw * .8 * k, my + mw * 1.5 * k, X - mw * k, my); g.closePath(); g.fillStyle = col; g.fill(); g.clip(); ell(g, X, my + mw * 1.5 * k, mw * .7 * k, mw * .6 * k, '#ff8296'); g.restore(); };
   const cat = d.cat && (() => { line(g, w, ink, X - mw, my, X - mw * .5, my + mw * .9, X, my - mw * .1); line(g, w, ink, X, my - mw * .1, X + mw * .5, my + mw * .9, X + mw, my); });
@@ -73,13 +76,21 @@ function face(g, f, d, o) {
   }
 }
 
+function stubble(g, X, my, mw, col, f) {
+  g.save(); g.fillStyle = col; let a = 7; const r = () => (a = (a * 16807) % 2147483647) / 2147483647;
+  const zone = (n, fn, al) => { g.globalAlpha = al; for (let i = 0; i < n; i++) { const [x, y] = fn(r() * 2 - 1, r()); g.beginPath(); g.ellipse(x, y, .9, 1.9, (x - X) * .012, 0, 7); g.fill(); } };
+  const soft = (x, y, rx, ry, al) => { g.save(); g.translate(x, y); g.scale(rx, ry); const q = g.createRadialGradient(0, 0, 0, 0, 0, 1); q.addColorStop(0, col); q.addColorStop(.5, col + '99'); q.addColorStop(1, col + '00'); g.globalAlpha = al; g.fillStyle = q; g.fillRect(-1, -1, 2, 2); g.restore(); };
+  for (const s of [-1, 1]) soft(X + s * 11, my - 11, 17, 7.5, .5);
+  soft(X, my + 41, 27, 13, .55); zone(70, (u, v) => [X + u * 25, my - 15 + v * 7 + Math.abs(u) * 6], .2); zone(110, (u, v) => [X + u * 27, my + 33 + v * 15 - u * u * 6], .2);
+  g.restore();
+}
 const px = (w, h, x, y) => [x / w * CW, y / h * CH];
 const HUMAN = (() => { const [ex, ry] = px(.74, .55, .158, .064), [rx] = px(.74, .55, .047, 0); return { ex, ey: CH - px(.74, .55, 0, .365 - .09)[1], rx, ry, my: CH - px(.74, .55, 0, .243 - .09)[1], mw: 17, cx: px(.74, .55, .262, 0)[0], cy: CH - px(.74, .55, 0, .262 - .09)[1], cr: 30, lw: 5 }; })();
 const PET = (() => { const w = .47, h = .33, [ex, ry] = px(w, h, .128, .043), [rx] = px(w, h, .034, 0); return { ex, ey: CH - px(w, h, 0, .178)[1], rx, ry, my: CH - px(w, h, 0, .083)[1], mw: 20, cx: px(w, h, .205, 0)[0], cy: CH - px(w, h, 0, .10)[1], cr: 30, lw: 5.5, cat: true }; })();
 
 export class Face {
   constructor(mesh, kind, o) {
-    const key = kind + o.iris + (o.lash ? 1 : 0) + (o.brow || '');
+    const key = kind + o.iris + (o.lash ? 1 : 0) + (o.brow || '') + [o.liner, o.lips, o.big, o.moles].map((x) => x ? 1 : 0).join('') + (o.stub || '');
     const cnv = atlas(key, (g, f) => face(g, f, kind === 'pet' ? PET : HUMAN, o));
     const t = this.tex = new THREE.CanvasTexture(cnv);
     t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(1 / 4, 1 / 4); t.anisotropy = 4;

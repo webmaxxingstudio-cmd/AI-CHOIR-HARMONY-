@@ -19,7 +19,11 @@ function noise(d = .2, { f = 1200, to, q = 1, v = .3, at = 0, type = 'bandpass' 
   g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random() * .5); s.stop(t + d + .02);
 }
 const chord = (fs, step = .07, o) => fs.forEach((f, i) => tone(f, .32, { v: .2, type: 'triangle', at: i * step, ...o }));
+const air = (N, o = {}) => N.split(' ').forEach((x, i) => { const [f, b] = x.split('/'); if (+f) tone(+f, o.d || .5, { v: .16, type: 'triangle', at: i * (o.p || .24), ...o }); if (b) tone(+b, .9, { v: .12, at: i * (o.p || .24) }); });
+const AIRS = ['523/262 659 784 659 880/220 784 659 523 587/175 698 880 698 784/196 659 587 523/262', '659/220 784 880 784 659/175 587 523 587 659/262 659 587 587/196 523/262', '784/262 659 523 659 784/196 784 784 0 698/220 698 698 0 784/262 1047 1047'];
 const S = {
+  piano: () => air(AIRS[Math.floor(Math.random() * 3)]), vinyle: () => { noise(4.5, { f: 5200, v: .012, q: .4 }); air('392/196 494 587 494 440/220 523 659 523 349/175 440 523 440 392/196 494 587 784', { p: .28, d: .4, type: 'sine', v: .15 }); },
+  feu: () => { for (let i = 0; i < 9; i++) noise(.04, { f: 900 + Math.random() * 1800, v: .16, at: Math.random() * 1.6, q: 2 }); }, clic: () => tone(1300, .03, { v: .12, type: 'square' }), cuisine: () => { noise(1.4, { f: 4200, v: .09, q: .5 }); tone(700, .05, { v: .1, at: .3 }); }, arcade: () => chord([523, 784, 659, 1047], .08, { type: 'square', v: .06 }),
   pop: () => tone(420, .1, { to: 880, v: .25 }), tap: () => tone(620, .06, { v: .14, type: 'triangle' }),
   envoi: () => { tone(520, .12, { to: 1040, v: .22 }); }, recu: () => chord([784, 1175], .09), bisou: () => { noise(.07, { f: 2600, q: 5, v: .4 }); tone(900, .12, { to: 1700, v: .18, at: .05 }); },
   piece: () => { tone(988, .08, { type: 'square', v: .08 }); tone(1319, .25, { type: 'square', v: .08, at: .07 }); }, coeur: () => chord([659, 784, 988], .05),

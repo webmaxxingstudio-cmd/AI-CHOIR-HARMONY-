@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: a-deux-pas
+    runtime: node
+    rootDir: a-deux-pas
+    plan: starter
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /api/ping
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: DATA_DIR
+        value: /var/data
+    disk:
+      name: donnees
+      mountPath: /var/data
+      sizeGB: 1

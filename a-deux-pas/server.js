@@ -58,6 +58,7 @@ export function createServer({ dataDir = process.env.DATA_DIR || path.join(HERE,
   function file(req, res, url) {
     let rel = decodeURIComponent(url.pathname);
     if (rel === '/' || !path.extname(rel)) rel = '/index.html';
+    if (rel.includes('\0')) return end(res, 400);
     const full = path.normalize(path.join(PUB, rel));
     if (!full.startsWith(PUB + path.sep)) return end(res, 404);
     fs.stat(full, (e, st) => {
@@ -80,7 +81,9 @@ export function createServer({ dataDir = process.env.DATA_DIR || path.join(HERE,
   const end = (res, code, body = '', type = 'text/plain; charset=utf-8') => { if (!res.headersSent) res.writeHead(code, { 'content-type': type, ...SEC }); res.end(body); };
   const known = (room) => ROOM.test(room) && Q.room.get(room);
 
-  const server = http.createServer((req, res) => {
+  // une demande abîmée ne doit jamais arrêter le serveur
+  const server = http.createServer((req, res) => { try { answer(req, res); } catch (e) { console.error('demande refusée :', e.message); end(res, 400); } });
+  function answer(req, res) {
     let url;
     try { url = new URL(req.url, 'http://x'); decodeURIComponent(url.pathname); } catch { return end(res, 400); }
     const p = url.pathname.split('/').filter(Boolean);
@@ -107,7 +110,7 @@ export function createServer({ dataDir = process.env.DATA_DIR || path.join(HERE,
       return fs.readFile(f, (e, b) => { if (e) return end(res, 404); res.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': b.length, 'cache-control': 'private, max-age=31536000, immutable', ...SEC }); res.end(b); });
     }
     end(res, 404);
-  });
+  }
 
   // ── temps réel ──
   const rooms = new Map();
@@ -124,14 +127,15 @@ export function createServer({ dataDir = process.env.DATA_DIR || path.join(HERE,
     s.alive = true; s.tokens = 200; s.stamp = Date.now(); s.visible = true;
     s.on('pong', () => { s.alive = true; });
     s.on('error', () => {});
-    s.on('message', (raw) => {
+    s.on('message', (raw) => { try { hear(raw); } catch (e) { console.error('message refusé :', e.message); } });
+    function hear(raw) {
       const now = Date.now();
       s.tokens = Math.min(200, s.tokens + (now - s.stamp) * .08); s.stamp = now;
       if (--s.tokens < 0) return;
       let m; try { m = JSON.parse(raw); } catch { return; }
       if (!m || typeof m !== 'object') return;
       if (m.k === 'hello') {
-        if (s.room || !ROOM.test(m.room)) return s.close(4000);
+        if (s.room || typeof m.room !== 'string' || !ROOM.test(m.room)) return s.close(4000);
         let r = Q.room.get(m.room);
         if (!r) {
           if (!m.create) return send(s, { k: 'none' });
@@ -150,7 +154,7 @@ export function createServer({ dataDir = process.env.DATA_DIR || path.join(HERE,
       if (!s.room) return;
       if (m.k === 'who') { s.who = m.who === 'a' || m.who === 'b' ? m.who : null; cast(s.room, { k: 'on', who: online(s.room) }); }
       else if (m.k === 'put') {
-        if (!COL.test(m.col) || !ID.test(m.id) || !(m.d === null || (typeof m.d === 'string' && m.d.length < 700_000))) return send(s, { k: 'ack', n: m.n, err: 1 });
+        if (typeof m.col !== 'string' || typeof m.id !== 'string' || !COL.test(m.col) || !ID.test(m.id) || !(m.d === null || (typeof m.d === 'string' && m.d.length < 700_000))) return send(s, { k: 'ack', n: m.n, err: 1 });
         const old = Q.rec.get(s.room, m.col, m.id);
         if (!old && Q.nRecs.get(s.room).n > 300_000) return send(s, { k: 'ack', n: m.n, err: 1 });
         const { rev } = Q.bump.get(s.room), at = old?.at || now;
@@ -167,7 +171,7 @@ export function createServer({ dataDir = process.env.DATA_DIR || path.join(HERE,
       }
       else if (m.k === 'unpush') Q.pushDel.run(String(m.endpoint));
       else if (m.k === 'ping') send(s, { k: 'pong' });
-    });
+    }
     s.on('close', () => { const r = rooms.get(s.room); if (!r) return; r.delete(s); if (!r.size) rooms.delete(s.room); else cast(s.room, { k: 'on', who: online(s.room) }); });
   });
   const beat = setInterval(() => { for (const s of wss.clients) { if (!s.alive) { s.terminate(); continue; } s.alive = false; s.ping(); } }, 25_000);

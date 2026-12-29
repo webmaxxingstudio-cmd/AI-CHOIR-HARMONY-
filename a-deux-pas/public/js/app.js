@@ -12,7 +12,7 @@ import { animal } from './views/animal.js';
 import { jeux } from './views/jeux.js';
 import { nous } from './views/nous.js';
 
-const TABS = [['accueil', 'Accueil', 'maison', accueil], ['messages', 'Messages', 'bulle', messages], ['animal', 'Compagnon', 'patte', animal], ['jeux', 'Jeux', 'manette', jeux], ['nous', 'Nous', 'album', nous]];
+const TABS = [['accueil', 'Accueil', 'maison', accueil], ['messages', 'Messages', 'bulle', messages], ['animal', 'Animal', 'patte', animal], ['jeux', 'Jeux', 'manette', jeux], ['nous', 'Nous', 'album', nous]];
 
 export const app = {
   store: null, tab: null, views: {},
@@ -99,4 +99,6 @@ async function boot() {
 }
 if ('serviceWorker' in navigator && !self.claude && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 navigator.serviceWorker?.addEventListener?.('message', (e) => { if (e.data?.go && app.views[e.data.go]) app.go(e.data.go); });
+// iPhone : le clavier recouvre la page sans la réduire, on ajuste la hauteur nous-mêmes
+if (self.visualViewport) { const vv = visualViewport, fit = () => { const k = innerHeight - vv.height > 90 && vv.scale < 1.05; $('#app').style.height = k ? vv.height + 'px' : ''; if (k && !$('#jeu.on')) scrollTo(0, 0); }; vv.addEventListener('resize', fit); }
 boot().catch((e) => { console.error(e); put($('#chargement'), `<h1>Oups</h1><p>L’application n’a pas pu démarrer.</p><p>${esc(e.message)}</p>`); });

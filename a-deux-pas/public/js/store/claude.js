@@ -1,6 +1,6 @@
 // Version publiée sur claude.ai : base de données et salon en direct fournis par la page.
 import { Store } from './base.js';
-const COLS = ['people', 'couple', 'msgs', 'react', 'read', 'photos', 'events', 'visits', 'answers', 'pet', 'care', 'wallet', 'scores', 'drawings', 'wishes', 'letters'];
+const COLS = ['people', 'couple', 'msgs', 'react', 'read', 'photos', 'events', 'visits', 'answers', 'pet', 'care', 'wallet', 'scores', 'drawings', 'wishes', 'letters', 'appart'];
 const later = (p, ms, v) => Promise.race([p.catch(() => v), new Promise((ok) => setTimeout(() => ok(v), ms))]);
 
 export class ClaudeStore extends Store {

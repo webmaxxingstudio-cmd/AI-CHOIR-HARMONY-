@@ -28,7 +28,7 @@ class Room {
     this.sky = new THREE.MeshBasicMaterial({ color: '#8fd8ff' }); const g = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.7), this.sky); win.add(g);
     for (const [x, y, a, b] of [[0, .9, 2, .16], [0, -.9, 2.15, .2], [-.92, 0, .16, 1.9], [.92, 0, .16, 1.9], [0, 0, .08, 1.7], [0, 0, 1.7, .08]]) { const m = rboxMesh(a, b, .14, '#ffffff', .04); m.position.set(x, y, .04); win.add(m); }
     this.cl = part('cloud', null, false); this.cl.scale.setScalar(.32); this.cl.position.set(.2, -.3, .02); win.add(this.cl);
-    this.scene.add(prop('bed', 2.05, 0, -1.55, 1.35), prop('plant', -2.9, 0, -1.7, 1.25), prop('lamp', 3.15, 0, -2.5, 1.7));
+    this.scene.add(prop('bed', .95, 0, -1.75, 1.35), prop('plant', -2.9, 0, -1.7, 1.25), prop('lamp', 3.15, 0, -2.5, 1.7));
     for (const [x, y, c, r] of [[.35, 3.0, '#ff8fa3', .1], [1.05, 2.7, '#ffd23f', -.08], [1.0, 3.45, '#7cc3ff', .05]]) { const m = rboxMesh(.62, .5, .06, '#ffffff', .03); m.position.set(x, y, -3.86); m.rotation.z = r; const q = rboxMesh(.5, .38, .05, c, .02); q.position.z = .03; m.add(q); const hh = part('heart', null, false); hh.scale.setScalar(.16); hh.position.z = .07; m.add(hh); this.scene.add(m); }
     this.bowl = new THREE.Group(); this.bowl.position.set(-1.35, .05, .75); this.bowl.add(part('bowl')); this.food = part('kibble'); this.food.visible = false; this.bowl.add(this.food); this.scene.add(this.bowl);
     this.tub = prop('tub', .0, .05, .15, 1.35); this.tub.visible = false; this.scene.add(this.tub); this.water = new THREE.Mesh(new THREE.CircleGeometry(.5, 32), new THREE.MeshStandardMaterial({ color: '#7fd8ff', transparent: true, opacity: .85, roughness: .1 })); this.water.rotation.x = -Math.PI / 2; this.water.scale.set(1.1, .68, 1); this.water.position.y = .3; this.tub.add(this.water); this.duck = prop('duck', .35, .26, .05, .55, -.6); this.tub.add(this.duck);
@@ -67,12 +67,12 @@ class Room {
       else if (A.kind === 'bath') { const at = new THREE.Vector3(0, 0, .12); if (!A.at) { p.play('course', 'oh'); if (this.walk(at, dt, 3)) { A.at = A.t; p.play('bain', 'joie'); } } else { this.face(0, dt); if (Math.random() < dt * 22) this.bub.emit(new THREE.Vector3((Math.random() - .5) * .9, .75, .35), 1, { up: .9, gravity: -.3, speed: .25, size: .16, life: 1.6, colors: ['#ffffff', '#d3f3ff', '#ffe0ef'] }); if (A.t - A.at > 3) this.end('joie', 'rire'); } }
       else if (A.kind === 'ball') { if (this.bv) { this.face(Math.atan2(A.x - this.pos.x, A.z - this.pos.z), dt); } else if (!A.got) { p.play('course', 'joie'); if (this.walk(this.ball.position.clone().setY(0), dt, 3.4)) { A.got = 1; sfx('pop'); } } else { p.play('course', 'joie'); const m = new THREE.Vector3(0, 0, .55); const fin = this.walk(m, dt, 2.7); const r = p.root.rotation.y; this.ball.position.set(this.pos.x + Math.sin(r) * .48 * this.size, .42 * this.size, this.pos.z + Math.cos(r) * .48 * this.size); if (fin) { this.ball.position.y = .21; this.ball.position.z += .25; this.end('joie', 'rire'); } } }
       else if (A.kind === 'pet') { p.play('caresse', 'amour'); if (A.t > 1.1) this.end(); }
-    } else if (this.sleep) { const at = new THREE.Vector3(2.05, 0, -1.5); if (this.walk(at, dt, 1.5)) { this.face(.3, dt); p.play('dodo', 'dodo'); if (Math.random() < dt * .5) this.bub.emit(this.pos.clone().setY(1), 1, { up: .4, gravity: -.1, speed: .1, size: .12, life: 2.2, colors: ['#c9d4ff'] }); } else p.play('marche', 'timide'); }
+    } else if (this.sleep) { const at = new THREE.Vector3(.95, 0, -1.7); if (this.walk(at, dt, 1.5)) { this.face(.3, dt); p.play('dodo', 'dodo'); if (Math.random() < dt * .5) this.bub.emit(this.pos.clone().setY(1), 1, { up: .4, gravity: -.1, speed: .1, size: .12, life: 2.2, colors: ['#c9d4ff'] }); } else p.play('marche', 'timide'); }
     else {                                                        // petite vie libre
       this.idle = (this.idle ?? 3) - dt; if (this.idle < 0) { this.idle = 4 + Math.random() * 6; this.goal = Math.random() < .55 ? new THREE.Vector3((Math.random() - .5) * 2, 0, (Math.random() - .35) * 1.4) : null; if (!this.goal && Math.random() < .5) { p.play('assis', p.rest[1], 3); } }
       if (this.goal) { if (this.walk(this.goal, dt, 1)) { this.goal = null; p.play(...p.rest); } else p.play('marche', p.rest[1]); } else this.face(.15 * Math.sin(this.t * .3), dt);
     }
-    const onBed = this.sleep && !A && this.pos.distanceTo(new THREE.Vector3(2.05, .05, -1.5)) < .5;
+    const onBed = this.sleep && !A && this.pos.distanceTo(new THREE.Vector3(.95, .05, -1.7)) < .5;
     p.root.position.set(this.pos.x, A?.kind === 'bath' && A.at ? .22 : onBed ? .17 : .05, this.pos.z); this.shb.position.set(this.pos.x, .062, this.pos.z); this.shb.visible = !onBed; p.update(dt);
   }
   end(a, f) { const A = this.act; this.act = null; this.food.visible = false; this.food.scale.setScalar(1); this.tub.visible = false; if (a) { this.pet.play(a, f, 1.3); this.hearts.emit(this.pos.clone().setY(.95 * this.size), 9, { size: .16, speed: 1, up: 2 }); sfx(this.pet.kind); } A?.done?.(); }
@@ -101,7 +101,7 @@ export function animal(app, el) {
     put($('.jauges', pan), bar('food', 'Faim') + bar('fun', 'Joie') + bar('clean', 'Propreté') + bar('energy', 'Énergie'));
     put($('[data-a=sleep] span', pan), q.sleep ? 'Réveiller' : 'Dormir');
     for (const k of ['food', 'play', 'bath']) $(`[data-a=${k}]`, pan).disabled = !!q.sleep;
-    put($('[data-duo]', pan), esc(a && b ? `Soigné à deux aujourd’hui${st > 1 ? `, ${st} jours de suite` : ''}.` : a ? `À ${other} de s’en occuper pour gagner 20 cœurs à deux.` : b ? `${other} est déjà passé. À ton tour pour gagner 20 cœurs à deux.` : `${st ? st + ' jour' + (st > 1 ? 's' : '') + ' de suite. ' : ''}Occupez-vous en tous les deux chaque jour.`));
+    put($('[data-duo]', pan), esc(a && b ? `Soigné à deux aujourd’hui${st > 1 ? `, ${st} jours de suite` : ''}.` : a ? `À ${other} de s’en occuper pour gagner 20 cœurs à deux.` : b ? `${other} a déjà aidé. À ton tour pour gagner 20 cœurs à deux.` : `${st ? st + ' jour' + (st > 1 ? 's' : '') + ' de suite. ' : ''}Occupez-vous en tous les deux chaque jour.`));
   }
   function adopt() {
     $('[data-nom]', el).hidden = true; if (pan._ad) return; pan._ad = true; let kind = 'cat';
@@ -121,12 +121,12 @@ export function animal(app, el) {
     if (room?.act) return toast('Un soin à la fois !');
     if (k === 'food' && q.food > 97) return toast(`${q.name} n’a plus faim du tout.`);
     if (k === 'bath' && q.clean > 97) return toast(`${q.name} brille déjà.`);
-    if (k === 'play' && q.energy < 14) return toast(`${q.name} est trop fatigué pour jouer.`);
+    if (k === 'play' && q.energy < 14) return toast(`${q.name} a besoin de dormir avant de jouer.`);
     if (k === 'play') return throwBall((Math.random() - .5) * 2.4, .4 + Math.random() * .9);
     const fin = () => result(care(app, k)); buzz(); s.emit('pet', { a: k }); room ? room.do(k, { done: fin }) : fin();
   }
   const pick = (q) => ({ food: q.food, fun: q.fun, clean: q.clean, energy: q.energy });
-  function throwBall(x, z) { const q = now(app); if (!room || room.act || q.sleep) return; if (q.energy < 14) return toast(`${q.name} est trop fatigué pour jouer.`); x = Math.max(-1.7, Math.min(1.7, x)); z = Math.max(-.9, Math.min(1.4, z)); s.emit('pet', { a: 'ball', x, z }); room.people[s.me]?.play('coucou', 'joie', 1); room.do('ball', { x, z, done: () => result(care(app, 'play')) }); }
+  function throwBall(x, z) { const q = now(app); if (!room || room.act || q.sleep) return; if (q.energy < 14) return toast(`${q.name} a besoin de dormir avant de jouer.`); x = Math.max(-1.7, Math.min(1.7, x)); z = Math.max(-.9, Math.min(1.4, z)); s.emit('pet', { a: 'ball', x, z }); room.people[s.me]?.play('coucou', 'joie', 1); room.do('ball', { x, z, done: () => result(care(app, 'play')) }); }
   pan.onclick = click;
   function shop() {
     const w = sheet('<h2>Garde-robe et chambre</h2><p class="dim" data-p></p><div class="vign" data-l></div><h3>Chambre</h3><div class="puces" data-r></div>');
